@@ -5,7 +5,12 @@
       "WebFetch(domain:cute-maamoul-eb6214.netlify.app)",
       "Bash(grep:*)",
       "Bash(git init:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nSesli komut ile maç girişi ana sayfası eklendi\n\n- anasayfa.html: Mobil-first sesli komut arayüzü\n- Maç listesi görünümü\n- Mikrofon ile basılı tutarak komut verme\n- Bottom sheet ile düzenleme paneli\n- Tüm sayfalara navigasyon güncellendi\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "Bash(git push:*)",
+      "WebFetch(domain:hibrit-stats.netlify.app)",
+      "Bash(git remote:*)",
+      "Bash(git fetch:*)"
     ]
   }
 }

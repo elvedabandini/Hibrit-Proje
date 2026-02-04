@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futbol Istatistik Takip</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Dark Theme (Default) */
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #252542;
+            --bg-input: #1e1e36;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --text-muted: #6b6b80;
+            --accent-primary: #6366f1;
+            --accent-secondary: #8b5cf6;
+            --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.15);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.15);
+            --warning: #f59e0b;
+            --border-color: #2d2d4a;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f5f5f7;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-input: #f0f0f5;
+            --text-primary: #1a1a2e;
+            --text-secondary: #4a4a5a;
+            --text-muted: #8a8a9a;
+            --border-color: #e0e0e8;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .match-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .input-group label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="number"] {
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .score-input {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score-input input {
+            width: 60px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .score-separator {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-input);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #0ea572;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards/Panels */
+        .card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        /* Player Section */
+        .add-player-form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .add-player-form input {
+            flex: 1;
+        }
+
+        .minute-display {
+            text-align: center;
+            padding: 20px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .minute-value {
+            font-size: 3rem;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .minute-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .minute-controls {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        .minute-controls input {
+            width: 80px;
+            text-align: center;
+        }
+
+        .minute-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .minute-btn:hover {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: white;
+        }
+
+        .player-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .player-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--bg-card);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .player-item:hover {
+            transform: translateX(4px);
+        }
+
+        .player-item.on-field {
+            border-left: 3px solid var(--success);
+        }
+
+        .player-item.off-field {
+            border-left: 3px solid var(--danger);
+            opacity: 0.7;
+        }
+
+        .player-info h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .player-info span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .player-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .player-actions .btn {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            padding: 4px;
+            background: var(--bg-input);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            background: var(--accent-gradient);
+            color: white;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Command Input Section */
+        .command-section {
+            margin-bottom: 20px;
+        }
+
+        .voice-input-container {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .command-input {
+            width: 100%;
+            padding: 16px 60px 16px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .command-input:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+
+        .command-input.listening {
+            border-color: var(--danger);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2); }
+            50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.1); }
+        }
+
+        .voice-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            border: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.2s;
+        }
+
+        .voice-btn:hover {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .voice-btn.listening {
+            background: var(--danger);
+            color: white;
+            animation: pulse-btn 1s infinite;
+        }
+
+        @keyframes pulse-btn {
+            0%, 100% { transform: translateY(-50%) scale(1); }
+            50% { transform: translateY(-50%) scale(1.1); }
+        }
+
+        .command-result {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-top: 12px;
+            display: none;
+            font-size: 0.9rem;
+        }
+
+        .command-result.success {
+            display: block;
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .command-result.error {
+            display: block;
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .command-help {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        .command-help h4 {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .command-examples {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 8px;
+        }
+
+        .command-example {
+            padding: 8px 12px;
+            background: var(--bg-input);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-family: 'Monaco', 'Consolas', monospace;
+        }
+
+        /* Stats Table */
+        .stats-table-container {
+            overflow-x: auto;
+            max-height: 500px;
+            overflow-y: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .stats-table th,
+        .stats-table td {
+            padding: 10px 8px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .stats-table th {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        .stats-table th.player-col,
+        .stats-table td.player-col {
+            position: sticky;
+            left: 0;
+            z-index: 2;
+            background: var(--bg-secondary);
+            text-align: left;
+            padding-left: 16px;
+            min-width: 120px;
+        }
+
+        .stats-table th.player-col {
+            z-index: 3;
+            background: var(--bg-card);
+        }
+
+        .stats-table tr:hover td {
+            background: var(--bg-card);
+        }
+
+        .stats-table th.positive-col {
+            color: var(--success);
+        }
+
+        .stats-table th.negative-col {
+            color: var(--danger);
+        }
+
+        .stats-table th.summary-col {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .stats-table td.summary-positive {
+            background: var(--success-bg);
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .stats-table td.summary-negative {
+            background: var(--danger-bg);
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        .stats-table td.summary-ratio {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .stats-table td.positive-value {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .stats-table td.negative-value {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        .stats-table td.has-value {
+            font-weight: 600;
+        }
+
+        /* Team Summary */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .summary-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+
+        .summary-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .summary-card .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .summary-card.positive .value {
+            color: var(--success);
+        }
+
+        .summary-card.negative .value {
+            color: var(--danger);
+        }
+
+        .summary-card.accent .value {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Log Section */
+        .log-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .log-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .log-time {
+            background: var(--accent-gradient);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .log-message {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 85vh;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-content.wide {
+            max-width: 1200px;
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: none;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .modal-body {
+            padding: 24px;
+            max-height: calc(85vh - 140px);
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* Match History Items */
+        .match-history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+
+        .match-history-item:hover {
+            transform: translateX(4px);
+        }
+
+        .match-info-text h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .match-info-text span {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .match-score {
+            font-size: 1.3rem;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: var(--bg-input);
+        }
+
+        .match-score.win {
+            color: var(--success);
+            background: var(--success-bg);
+        }
+
+        .match-score.loss {
+            color: var(--danger);
+            background: var(--danger-bg);
+        }
+
+        .match-score.draw {
+            color: var(--warning);
+            background: rgba(245, 158, 11, 0.15);
+        }
+
+        /* Voice Status */
+        .voice-status {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: var(--danger-bg);
+            border: 1px solid var(--danger);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            color: var(--danger);
+            font-size: 0.9rem;
+        }
+
+        .voice-status.active {
+            display: flex;
+        }
+
+        .voice-status .dot {
+            width: 10px;
+            height: 10px;
+            background: var(--danger);
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-input);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-top {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .match-controls {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab-btn {
+                flex: none;
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <div class="logo">
+                    <div class="logo-icon">⚽</div>
+                    <h1>Futbol Istatistik</h1>
+                </div>
+                <div class="header-actions">
+                    <button class="theme-toggle" onclick="toggleTheme()" title="Tema Degistir">
+                        <span id="themeIcon">🌙</span>
+                    </button>
+                </div>
+            </div>
+            <div class="match-controls">
+                <div class="input-group">
+                    <label>Mac Adi</label>
+                    <input type="text" id="matchName" placeholder="Takim A vs Takim B" style="width:200px">
+                </div>
+                <div class="input-group">
+                    <label>Tarih</label>
+                    <input type="date" id="matchDate">
+                </div>
+                <div class="input-group">
+                    <label>Skor</label>
+                    <input type="text" id="scoreInput" placeholder="3-1" style="width:80px;text-align:center;font-weight:600;">
+                </div>
+                <div class="input-group" style="justify-content:flex-end">
+                    <label>&nbsp;</label>
+                    <div style="display:flex;gap:8px">
+                        <button class="btn btn-primary" onclick="startNewMatch()">Yeni Mac</button>
+                        <button class="btn btn-secondary" onclick="showMatchHistory()">Gecmis</button>
+                        <button class="btn btn-secondary" onclick="showReports()">Raporlar</button>
+                        <button class="btn btn-success" onclick="saveMatch()">Kaydet</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-grid">
+            <!-- Sol Panel - Oyuncular -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>👥 Oyuncular</h2>
+                </div>
+                <div class="card-body">
+                    <div class="add-player-form">
+                        <input type="text" id="newPlayerName" placeholder="Oyuncu adi ekle..." onkeypress="if(event.key==='Enter') addPlayer()">
+                        <button class="btn btn-primary btn-icon" onclick="addPlayer()">+</button>
+                    </div>
+
+                    <div class="minute-display">
+                        <div class="minute-value"><span id="currentMinute">0</span>'</div>
+                        <div class="minute-label">Dakika</div>
+                        <div class="minute-controls">
+                            <input type="number" id="minuteInput" min="0" max="120" value="0" onchange="updateMinute()">
+                            <button class="minute-btn" onclick="changeMinute(-1)">-1</button>
+                            <button class="minute-btn" onclick="changeMinute(1)">+1</button>
+                            <button class="minute-btn" onclick="changeMinute(5)">+5</button>
+                        </div>
+                    </div>
+
+                    <div class="player-list" id="playerList">
+                        <p style="color:var(--text-muted);text-align:center;padding:20px;">Oyuncu ekleyin</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sag Panel -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="showTab('input')">📝 Komut</button>
+                        <button class="tab-btn" onclick="showTab('stats')">📊 Istatistikler</button>
+                        <button class="tab-btn" onclick="showTab('team')">👥 Takim</button>
+                        <button class="tab-btn" onclick="showTab('log')">📋 Kayitlar</button>
+                    </div>
+
+                    <!-- Komut Girisi Tab -->
+                    <div class="tab-content active" id="tab-input">
+                        <div class="command-section">
+                            <div class="voice-status" id="voiceStatus">
+                                <span class="dot"></span>
+                                <span>Dinleniyor... Konusmaya baslayin</span>
+                            </div>
+
+                            <div class="voice-input-container">
+                                <input type="text" class="command-input" id="commandInput"
+                                       placeholder="Ornek: Kemal topla bulustu ve dogru pas yapti"
+                                       onkeypress="if(event.key==='Enter') processCommand()">
+                                <button class="voice-btn" id="voiceBtn" onclick="toggleVoiceInput()" title="Sesli Giris">
+                                    🎤
+                                </button>
+                            </div>
+
+                            <button class="btn btn-primary" onclick="processCommand()" style="width:100%">
+                                ✓ Kaydet
+                            </button>
+
+                            <div class="command-result" id="commandResult"></div>
+
+                            <div class="command-help">
+                                <h4>Ornek Komutlar</h4>
+                                <div class="command-examples">
+                                    <div class="command-example">"Kemal topla bulustu"</div>
+                                    <div class="command-example">"Ali dogru pas"</div>
+                                    <div class="command-example">"Mehmet gol atti"</div>
+                                    <div class="command-example">"Veli 2 dogru pas"</div>
+                                    <div class="command-example">"Can isabetli sut"</div>
+                                    <div class="command-example">"Mert top kaybetti"</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Istatistikler Tab -->
+                    <div class="tab-content" id="tab-stats">
+                        <div class="stats-table-container">
+                            <table class="stats-table" id="statsTable">
+                                <tr><td style="padding:40px;color:var(--text-muted);text-align:center;">Oyuncu ekleyince istatistikler gorunecek</td></tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Takim Ozeti Tab -->
+                    <div class="tab-content" id="tab-team">
+                        <div id="teamSummary">
+                            <p style="color:var(--text-muted);text-align:center;padding:40px;">Oyuncu ekleyince takim ozeti gorunecek</p>
+                        </div>
+                    </div>
+
+                    <!-- Kayitlar Tab -->
+                    <div class="tab-content" id="tab-log">
+                        <button class="btn btn-danger" onclick="undoLast()" style="margin-bottom:16px">
+                            ↩ Son Kaydi Geri Al
+                        </button>
+                        <div class="log-list" id="logList">
+                            <p style="color:var(--text-muted);text-align:center;padding:20px;">Henuz kayit yok</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Mac Gecmisi Modal -->
+    <div class="modal" id="matchHistoryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📅 Gecmis Maclar</h3>
+                <button class="modal-close" onclick="closeModal('matchHistoryModal')">✕</button>
+            </div>
+            <div class="modal-body" id="matchHistoryList"></div>
+        </div>
+    </div>
+
+    <!-- Oyuncu Giris/Cikis Modal -->
+    <div class="modal" id="playerSubModal">
+        <div class="modal-content" style="max-width:400px">
+            <div class="modal-header">
+                <h3 id="subModalTitle">Oyuncu Islem</h3>
+                <button class="modal-close" onclick="closeModal('playerSubModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p id="subModalText" style="margin-bottom:16px;color:var(--text-secondary)"></p>
+                <input type="number" id="subMinute" placeholder="Dakika" min="0" max="120" style="width:100%">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('playerSubModal')">Iptal</button>
+                <button class="btn btn-primary" id="subModalConfirm">Onayla</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Raporlar Modal -->
+    <div class="modal" id="reportsModal">
+        <div class="modal-content wide">
+            <div class="modal-header">
+                <h3>📈 Raporlar</h3>
+                <button class="modal-close" onclick="closeModal('reportsModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="tabs" style="margin-bottom:20px">
+                    <button class="tab-btn active" onclick="showReportTab('match')">Mac Bazli</button>
+                    <button class="tab-btn" onclick="showReportTab('player')">Oyuncu Bazli</button>
+                    <button class="tab-btn" onclick="showReportTab('season')">Sezon Ozeti</button>
+                </div>
+                <div id="reportContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mac Detay Modal -->
+    <div class="modal" id="matchDetailModal">
+        <div class="modal-content wide">
+            <div class="modal-header">
+                <h3 id="matchDetailTitle">Mac Detayi</h3>
+                <button class="modal-close" onclick="closeModal('matchDetailModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="stats-table-container" id="matchDetailContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Oyuncu Detay Modal -->
+    <div class="modal" id="playerDetailModal">
+        <div class="modal-content wide">
+            <div class="modal-header">
+                <h3 id="playerDetailTitle">Oyuncu Detayi</h3>
+                <button class="modal-close" onclick="closeModal('playerDetailModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="stats-table-container" id="playerDetailContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============== TEMA ==============
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', newTheme);
+            document.getElementById('themeIcon').textContent = newTheme === 'light' ? '☀️' : '🌙';
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // Tema yukleme
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.getElementById('themeIcon').textContent = savedTheme === 'light' ? '☀️' : '🌙';
+
+        // ============== SPEECH TO TEXT ==============
+        let recognition = null;
+        let isListening = false;
+
+        function initSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window) {
+                recognition = new webkitSpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = true;
+                recognition.lang = 'tr-TR';
+
+                recognition.onstart = () => {
+                    isListening = true;
+                    document.getElementById('voiceBtn').classList.add('listening');
+                    document.getElementById('commandInput').classList.add('listening');
+                    document.getElementById('voiceStatus').classList.add('active');
+                };
+
+                recognition.onend = () => {
+                    isListening = false;
+                    document.getElementById('voiceBtn').classList.remove('listening');
+                    document.getElementById('commandInput').classList.remove('listening');
+                    document.getElementById('voiceStatus').classList.remove('active');
+                };
+
+                recognition.onresult = (event) => {
+                    let finalTranscript = '';
+                    let interimTranscript = '';
+
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const transcript = event.results[i][0].transcript;
+                        if (event.results[i].isFinal) {
+                            finalTranscript += transcript;
+                        } else {
+                            interimTranscript += transcript;
+                        }
+                    }
+
+                    const input = document.getElementById('commandInput');
+                    if (finalTranscript) {
+                        input.value = finalTranscript;
+                    } else if (interimTranscript) {
+                        input.value = interimTranscript;
+                    }
+                };
+
+                recognition.onerror = (event) => {
+                    console.error('Speech recognition error:', event.error);
+                    isListening = false;
+                    document.getElementById('voiceBtn').classList.remove('listening');
+                    document.getElementById('commandInput').classList.remove('listening');
+                    document.getElementById('voiceStatus').classList.remove('active');
+
+                    if (event.error === 'not-allowed') {
+                        showResult('Mikrofon izni verilmedi!', 'error');
+                    }
+                };
+            }
+        }
+
+        function toggleVoiceInput() {
+            if (!recognition) {
+                initSpeechRecognition();
+            }
+
+            if (!recognition) {
+                showResult('Tarayiciniz ses tanima desteklemiyor!', 'error');
+                return;
+            }
+
+            if (isListening) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        }
+
+        // Sayfa yuklendiginde speech recognition hazirla
+        initSpeechRecognition();
+
+        // ============== ISTATISTIK TANIMLARI ==============
+        const POSITIVE_STATS = [
+            'kritik_pas_arti', 'asist', 'orta_arti', 'pas_arti', 'gol',
+            'sut_arti', 'penalti_arti', 'uzaklastirma_arti', 'faul_alma'
+        ];
+
+        const NEGATIVE_STATS = [
+            'kontrolde_top_kaybi', 'pas_eksi', 'kritik_pas_eksi',
+            'orta_eksi', 'ofsayt', 'dripling_top_kaybi',
+            'sut_eksi', 'penalti_eksi'
+        ];
+
+        const STAT_DEFINITIONS = {
+            'rakip_oyunu_bozma': { name: 'Rakip Oyunu Bozma', short: 'ROB', aliases: ['rakip oyunu bozma', 'oyun bozdu', 'rakip bozdu', 'rob'] },
+            'topla_bulusma': { name: 'Topla Bulusma', short: 'TB', aliases: ['topla bulustu', 'topla bulusma', 'topa dokundu', 'top aldi', 'tb'] },
+            'pas_arti': { name: 'Pas (+)', short: 'P+', aliases: ['dogru pas', 'basarili pas', 'pas arti', 'iyi pas', 'dp', 'pas+', 'p+'] },
+            'kritik_pas_arti': { name: 'Kritik Pas (+)', short: 'KP+', aliases: ['kritik pas dogru', 'kritik pas arti', 'kp+', 'kritik dogru', 'kritik pas+'] },
+            'pas_eksi': { name: 'Pas (-)', short: 'P-', aliases: ['yanlis pas', 'hatali pas', 'pas eksi', 'kotu pas', 'yp', 'pas-', 'p-'] },
+            'kritik_pas_eksi': { name: 'Kritik Pas (-)', short: 'KP-', aliases: ['kritik pas yanlis', 'kritik pas eksi', 'kp-', 'kritik hatali', 'kritik pas-'] },
+            'kontrolde_top_kaybi': { name: 'Kontrolde Top Kaybi', short: 'KTK', aliases: ['kontrolde top kaybetti', 'kontrolde kaybetti', 'ktk', 'kontrolde top kaybi'] },
+            'dripling_top_kaybi': { name: 'Dripling Top Kaybi', short: 'DTK', aliases: ['dripling top kaybetti', 'driplingde kaybetti', 'dtk', 'dripling ile top kaybi', 'dripling top kaybi'] },
+            'mucadele': { name: 'Mucadeleyle', short: 'MUC', aliases: ['mucadele kazandi', 'mucadele', 'ikili mucadele', 'mucadeleyle', 'muc'] },
+            'araya_girerek': { name: 'Araya Girerek', short: 'AG', aliases: ['araya girdi', 'araya girerek', 'intercept', 'ag'] },
+            'faul_yapma': { name: 'Faul Yapma', short: 'FY', aliases: ['faul yapti', 'faul', 'faul yapma', 'fy'] },
+            'faul_alma': { name: 'Faul Alma', short: 'FA', aliases: ['faul aldi', 'faul kazandi', 'faul alma', 'fa'] },
+            'adam_eksiltme': { name: 'Adam Eksiltme', short: 'AE', aliases: ['adam eksiltti', 'adam eksiltme', 'ae'] },
+            'serbest_vurus_arti': { name: 'Serbest Vurus (+)', short: 'SV+', aliases: ['serbest vurus dogru', 'frikik dogru', 'sv+', 'serbest vurus+'] },
+            'serbest_vurus_eksi': { name: 'Serbest Vurus (-)', short: 'SV-', aliases: ['serbest vurus yanlis', 'frikik yanlis', 'sv-', 'serbest vurus-'] },
+            'penalti_arti': { name: 'Penalti (+)', short: 'PEN+', aliases: ['penalti atti', 'penalti gol', 'penalti+', 'pen+'] },
+            'penalti_eksi': { name: 'Penalti (-)', short: 'PEN-', aliases: ['penalti kacirdi', 'penalti kacti', 'penalti-', 'pen-'] },
+            'korner_arti': { name: 'Korner (+)', short: 'K+', aliases: ['korner dogru', 'korner arti', 'k+', 'korner+'] },
+            'korner_eksi': { name: 'Korner (-)', short: 'K-', aliases: ['korner yanlis', 'korner eksi', 'k-', 'korner-'] },
+            'asist': { name: 'Asist', short: 'AST', aliases: ['asist yapti', 'asist', 'ast'] },
+            'uzaklastirma_eksi': { name: 'Uzaklastirma (-)', short: 'U-', aliases: ['uzaklastirma yanlis', 'uzaklastirma eksi', 'u-', 'uzaklastirma-'] },
+            'uzaklastirma_arti': { name: 'Uzaklastirma (+)', short: 'U+', aliases: ['uzaklastirma dogru', 'uzaklastirma arti', 'u+', 'uzaklastirma+'] },
+            'olumlu_topsuz_oyun': { name: 'Olumlu Topsuz Oyun', short: 'OTO', aliases: ['topsuz oyun', 'olumlu topsuz', 'oto', 'olumlu topsuz oyun'] },
+            'btk': { name: 'BTK', short: 'BTK', aliases: ['btk', 'bos topa kosma'] },
+            'zpt': { name: 'ZPT', short: 'ZPT', aliases: ['zpt', 'zon pas tutma'] },
+            'sari_kart': { name: 'Sari Kart', short: 'SARI', aliases: ['sari kart', 'sari', 'sari kart gordu'] },
+            'kirmizi_kart': { name: 'Kirmizi Kart', short: 'KIRM', aliases: ['kirmizi kart', 'kirmizi', 'kirmizi kart gordu'] },
+            'yesil_kart': { name: 'Yesil Kart', short: 'YESIL', aliases: ['yesil kart', 'yesil'] },
+            'gol': { name: 'Gol', short: 'GOL', aliases: ['gol atti', 'gol', 'golunu atti'] },
+            'sut_arti': { name: 'Sut (+)', short: 'S+', aliases: ['isabetli sut', 'sut isabetli', 'sut arti', 'kaleyi buldu', 'sut+', 's+'] },
+            'sut_eksi': { name: 'Sut (-)', short: 'S-', aliases: ['isabetsiz sut', 'sut isabetsiz', 'sut eksi', 'kaleyi bulamadi', 'sut atti', 'sut-', 's-'] },
+            'kurtaris': { name: 'Kurtaris', short: 'KUR', aliases: ['kurtaris yapti', 'kurtardi', 'kurtaris', 'kur'] },
+            'yenen_gol': { name: 'Yenen Gol', short: 'YG', aliases: ['gol yedi', 'yenen gol', 'yg'] },
+            'gelen_sut': { name: 'Gelen Sut', short: 'GS', aliases: ['gelen sut', 'sut geldi', 'gs'] },
+            'orta_arti': { name: 'Orta (+)', short: 'O+', aliases: ['orta dogru', 'orta arti', 'basarili orta', 'orta+', 'o+'] },
+            'orta_eksi': { name: 'Orta (-)', short: 'O-', aliases: ['orta yanlis', 'orta eksi', 'basarisiz orta', 'orta-', 'o-'] },
+            'ofsayt': { name: 'Ofsayt', short: 'OFS', aliases: ['ofsayt', 'ofsayta dustu', 'ofs'] },
+            'uzun_top_arti': { name: 'Uzun Top (+)', short: 'UT+', aliases: ['uzun top dogru', 'uzun pas dogru', 'uzun top arti', 'ut+', 'uzun top+'] },
+            'uzun_top_eksi': { name: 'Uzun Top (-)', short: 'UT-', aliases: ['uzun top yanlis', 'uzun pas yanlis', 'uzun top eksi', 'ut-', 'uzun top-'] },
+            'hatali_tac': { name: 'Hatali Tac', short: 'HT', aliases: ['hatali tac', 'tac hatasi', 'ht'] }
+        };
+
+        // ============== APP STATE ==============
+        let appState = {
+            currentMatch: null,
+            players: [],          // Mactaki oyuncular
+            stats: {},
+            logs: [],
+            currentMinute: 0,
+            matches: [],
+            roster: []            // Kalici kadro listesi
+        };
+
+        // ============== VARSAYILAN KADRO ==============
+        const DEFAULT_ROSTER = [
+            { name: 'Alpay Erdem', position: 'Savunma', number: 0 },
+            { name: 'Levent Kaan Gündoğdu', position: 'Kaleci', number: 1 },
+            { name: 'Alkan Zor', position: 'Savunma', number: 2 },
+            { name: 'Özcan Cezan', position: 'Savunma', number: 4 },
+            { name: 'Faik Ulaş Bozkurt', position: 'Ortasaha', number: 5 },
+            { name: 'Türker Emre Akgül', position: 'Ortasaha', number: 6 },
+            { name: 'Mustafa Kemal Öztürk', position: 'Ortasaha', number: 7 },
+            { name: 'Necdet Dikici', position: 'Ortasaha', number: 8 },
+            { name: 'Harun Tekin', position: 'Forvet', number: 9 },
+            { name: 'Bilgin Defterli', position: 'Forvet', number: 9 },
+            { name: 'Emir Güney', position: 'Ortasaha', number: 10 },
+            { name: 'Selim Serezli', position: 'Ortasaha', number: 11 },
+            { name: 'Mert Fırat', position: 'Savunma', number: 13 },
+            { name: 'Günsel Güngör', position: 'Ortasaha', number: 14 },
+            { name: 'Tuğkan Açmaz', position: 'Ortasaha', number: 15 },
+            { name: 'Batuhan Çakın', position: 'Ortasaha', number: 17 },
+            { name: 'Erol Şimşek', position: 'Forvet', number: 18 },
+            { name: 'Yalçın Durmuş', position: 'Ortasaha', number: 19 },
+            { name: 'Onur Ağan', position: 'Ortasaha', number: 20 },
+            { name: 'Okan Özkan', position: 'Savunma', number: 23 },
+            { name: 'Enver Taha Erem', position: 'Forvet', number: 24 },
+            { name: 'Mustafa Uysal', position: 'Ortasaha', number: 25 },
+            { name: 'Ali Yaraş', position: 'Savunma', number: 30 },
+            { name: 'Remzi Hakan Saatçioğlu', position: 'Ortasaha', number: 34 },
+            { name: 'Bahadır Kaya', position: 'Ortasaha', number: 34 },
+            { name: 'Yağız Yenipazarlı', position: 'Ortasaha', number: 35 },
+            { name: 'Türker Tükenmez', position: 'Ortasaha', number: 36 },
+            { name: 'Barış Çakır', position: 'Forvet', number: 37 },
+            { name: 'Emre Balkanlı', position: 'Savunma', number: 42 },
+            { name: 'Kemal Sert', position: 'Ortasaha', number: 45 },
+            { name: 'Yusuf Topal', position: 'Savunma', number: 61 },
+            { name: 'Emre Keki', position: 'Ortasaha', number: 66 },
+            { name: 'Özcan Kemahlıoğlu', position: 'Savunma', number: 68 },
+            { name: 'Timuçin Büyükkaradağ', position: 'Ortasaha', number: 69 },
+            { name: 'Rüştü Mert Güvenç', position: 'Ortasaha', number: 79 },
+            { name: 'Aykut Kavak', position: 'Kaleci', number: 80 },
+            { name: 'Selahattin Çağlar Çağımnı', position: 'Savunma', number: 85 },
+            { name: 'Barış Şensoy', position: 'Forvet', number: 88 },
+            { name: 'Haluk Huyut', position: 'Ortasaha', number: 90 }
+        ];
+
+        // ============== INIT ==============
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromStorage();
+            renderAll();
+            document.getElementById('matchDate').valueAsDate = new Date();
+        });
+
+        // ============== STORAGE ==============
+        function saveToStorage() {
+            localStorage.setItem('footballStats_v3', JSON.stringify(appState));
+        }
+
+        function loadFromStorage() {
+            const saved = localStorage.getItem('footballStats_v3');
+            if (saved) {
+                appState = JSON.parse(saved);
+            }
+        }
+
+        // ============== MATCH OPERATIONS ==============
+        function startNewMatch() {
+            const name = document.getElementById('matchName').value || 'Isimsiz Mac';
+            const date = document.getElementById('matchDate').value || new Date().toISOString().split('T')[0];
+
+            if (appState.currentMatch && appState.players.length > 0) {
+                if (!confirm('Mevcut mac kaydedilmedi. Yeni mac baslatmak istiyor musunuz?')) {
+                    return;
+                }
+            }
+
+            appState.currentMatch = {
+                id: Date.now(),
+                name: name,
+                date: date,
+                scoreHome: null,
+                scoreAway: null,
+                startTime: new Date().toISOString()
+            };
+            appState.players = [];
+            appState.stats = {};
+            appState.logs = [];
+            appState.currentMinute = 0;
+
+            document.getElementById('minuteInput').value = 0;
+            document.getElementById('matchName').value = name;
+            document.getElementById('scoreInput').value = '';
+            saveToStorage();
+            renderAll();
+            showResult('Yeni mac basladi: ' + name, 'success');
+        }
+
+        function parseScore(scoreStr) {
+            if (!scoreStr || !scoreStr.includes('-')) return { home: null, away: null };
+            const parts = scoreStr.split('-').map(s => s.trim());
+            const home = parseInt(parts[0]);
+            const away = parseInt(parts[1]);
+            return {
+                home: isNaN(home) ? null : home,
+                away: isNaN(away) ? null : away
+            };
+        }
+
+        function saveMatch() {
+            if (!appState.currentMatch) {
+                showResult('Kaydedilecek aktif mac yok!', 'error');
+                return;
+            }
+
+            const score = parseScore(document.getElementById('scoreInput').value);
+
+            const matchData = {
+                ...appState.currentMatch,
+                scoreHome: score.home,
+                scoreAway: score.away,
+                players: JSON.parse(JSON.stringify(appState.players)),
+                stats: JSON.parse(JSON.stringify(appState.stats)),
+                logs: [...appState.logs],
+                endTime: new Date().toISOString()
+            };
+
+            const existingIndex = appState.matches.findIndex(m => m.id === matchData.id);
+            if (existingIndex >= 0) {
+                appState.matches[existingIndex] = matchData;
+            } else {
+                appState.matches.push(matchData);
+            }
+
+            saveToStorage();
+            showResult('Mac kaydedildi: ' + matchData.name, 'success');
+        }
+
+        function showMatchHistory() {
+            const list = document.getElementById('matchHistoryList');
+            list.innerHTML = '';
+
+            if (appState.matches.length === 0) {
+                list.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:40px;">Henuz kaydedilmis mac yok.</p>';
+            } else {
+                appState.matches.slice().reverse().forEach(match => {
+                    const playerCount = match.players ? match.players.length : 0;
+                    const hasScore = match.scoreHome !== null && match.scoreAway !== null;
+                    const scoreText = hasScore ? `${match.scoreHome} - ${match.scoreAway}` : 'Skor yok';
+
+                    let scoreClass = '';
+                    if (hasScore) {
+                        if (match.scoreHome > match.scoreAway) scoreClass = 'win';
+                        else if (match.scoreHome < match.scoreAway) scoreClass = 'loss';
+                        else scoreClass = 'draw';
+                    }
+
+                    const div = document.createElement('div');
+                    div.className = 'match-history-item';
+                    div.innerHTML = `
+                        <div class="match-info-text">
+                            <h4>${match.name}</h4>
+                            <span>${match.date} • ${playerCount} oyuncu</span>
+                        </div>
+                        <div class="match-score ${scoreClass}">${scoreText}</div>
+                        <div style="display:flex;gap:8px">
+                            <button class="btn btn-primary" onclick="loadMatch(${match.id})">Yukle</button>
+                            <button class="btn btn-danger" onclick="deleteMatch(${match.id})">Sil</button>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
+            }
+
+            document.getElementById('matchHistoryModal').classList.add('active');
+        }
+
+        function loadMatch(matchId) {
+            const match = appState.matches.find(m => m.id === matchId);
+            if (match) {
+                appState.currentMatch = {
+                    id: match.id,
+                    name: match.name,
+                    date: match.date,
+                    scoreHome: match.scoreHome,
+                    scoreAway: match.scoreAway,
+                    startTime: match.startTime
+                };
+                appState.players = match.players ? JSON.parse(JSON.stringify(match.players)) : [];
+                appState.stats = match.stats ? JSON.parse(JSON.stringify(match.stats)) : {};
+                appState.logs = match.logs ? [...match.logs] : [];
+
+                document.getElementById('matchName').value = match.name;
+                document.getElementById('matchDate').value = match.date;
+                const scoreText = (match.scoreHome !== null && match.scoreAway !== null)
+                    ? `${match.scoreHome}-${match.scoreAway}` : '';
+                document.getElementById('scoreInput').value = scoreText;
+
+                saveToStorage();
+                renderAll();
+                closeModal('matchHistoryModal');
+                showResult('Mac yuklendi: ' + match.name, 'success');
+            }
+        }
+
+        function deleteMatch(matchId) {
+            if (confirm('Bu maci silmek istediginize emin misiniz?')) {
+                appState.matches = appState.matches.filter(m => m.id !== matchId);
+                saveToStorage();
+                showMatchHistory();
+            }
+        }
+
+        // ============== PLAYER OPERATIONS ==============
+        function addPlayer() {
+            const input = document.getElementById('newPlayerName');
+            const name = input.value.trim();
+            if (!name) {
+                showResult('Oyuncu adi giriniz!', 'error');
+                return;
+            }
+
+            if (appState.players.find(p => p.name.toLowerCase() === name.toLowerCase())) {
+                showResult('Bu isimde oyuncu zaten var!', 'error');
+                return;
+            }
+
+            const player = {
+                id: Date.now(),
+                name: name,
+                isOnField: true,
+                substitutions: [{ in: appState.currentMinute, out: null }],
+                totalMinutes: 0
+            };
+
+            appState.players.push(player);
+            appState.stats[player.id] = {};
+
+            Object.keys(STAT_DEFINITIONS).forEach(key => {
+                appState.stats[player.id][key] = 0;
+            });
+
+            input.value = '';
+            saveToStorage();
+            renderPlayers();
+            renderStatsTable();
+            addLog(`${name} kadroya eklendi (${appState.currentMinute}')`);
+        }
+
+        function togglePlayer(playerId) {
+            const player = appState.players.find(p => p.id === playerId);
+            if (!player) return;
+
+            const title = document.getElementById('subModalTitle');
+            const text = document.getElementById('subModalText');
+            const minuteInput = document.getElementById('subMinute');
+            const confirmBtn = document.getElementById('subModalConfirm');
+
+            minuteInput.value = appState.currentMinute;
+
+            if (player.isOnField) {
+                title.textContent = '🔴 Oyuncu Cikiyor';
+                text.textContent = `${player.name} sahadan cikiyor. Cikis dakikasini giriniz:`;
+                confirmBtn.onclick = () => {
+                    const minute = parseInt(minuteInput.value) || appState.currentMinute;
+                    playerOut(playerId, minute);
+                    closeModal('playerSubModal');
+                };
+            } else {
+                title.textContent = '🟢 Oyuncu Giriyor';
+                text.textContent = `${player.name} sahaya giriyor. Giris dakikasini giriniz:`;
+                confirmBtn.onclick = () => {
+                    const minute = parseInt(minuteInput.value) || appState.currentMinute;
+                    playerIn(playerId, minute);
+                    closeModal('playerSubModal');
+                };
+            }
+
+            document.getElementById('playerSubModal').classList.add('active');
+        }
+
+        function playerIn(playerId, minute) {
+            const player = appState.players.find(p => p.id === playerId);
+            if (!player) return;
+
+            player.isOnField = true;
+            player.substitutions.push({ in: minute, out: null });
+
+            saveToStorage();
+            renderPlayers();
+            addLog(`${player.name} sahaya girdi (${minute}')`);
+        }
+
+        function playerOut(playerId, minute) {
+            const player = appState.players.find(p => p.id === playerId);
+            if (!player) return;
+
+            player.isOnField = false;
+            const lastSub = player.substitutions[player.substitutions.length - 1];
+            if (lastSub && lastSub.out === null) {
+                lastSub.out = minute;
+            }
+
+            calculatePlayerMinutes(player);
+            saveToStorage();
+            renderPlayers();
+            addLog(`${player.name} sahadan cikti (${minute}')`);
+        }
+
+        function calculatePlayerMinutes(player) {
+            let total = 0;
+            player.substitutions.forEach(sub => {
+                if (sub.in !== null) {
+                    const outMin = sub.out !== null ? sub.out : appState.currentMinute;
+                    total += Math.max(0, outMin - sub.in);
+                }
+            });
+            player.totalMinutes = total;
+        }
+
+        function removePlayer(playerId) {
+            if (confirm('Bu oyuncuyu silmek istediginize emin misiniz?')) {
+                const player = appState.players.find(p => p.id === playerId);
+                appState.players = appState.players.filter(p => p.id !== playerId);
+                delete appState.stats[playerId];
+                saveToStorage();
+                renderAll();
+                if (player) {
+                    addLog(`${player.name} kadrodan cikarildi`);
+                }
+            }
+        }
+
+        // ============== MINUTE OPERATIONS ==============
+        function updateMinute() {
+            appState.currentMinute = parseInt(document.getElementById('minuteInput').value) || 0;
+            document.getElementById('currentMinute').textContent = appState.currentMinute;
+            saveToStorage();
+        }
+
+        function changeMinute(delta) {
+            appState.currentMinute = Math.max(0, Math.min(120, appState.currentMinute + delta));
+            document.getElementById('minuteInput').value = appState.currentMinute;
+            document.getElementById('currentMinute').textContent = appState.currentMinute;
+            saveToStorage();
+        }
+
+        // ============== COMMAND PROCESSING ==============
+        function normalizeText(text) {
+            return text.toLowerCase()
+                .replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u')
+                .replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c')
+                .replace(/İ/g, 'i').replace(/Ğ/g, 'g').replace(/Ü/g, 'u')
+                .replace(/Ş/g, 's').replace(/Ö/g, 'o').replace(/Ç/g, 'c');
+        }
+
+        function processCommand() {
+            const rawInput = document.getElementById('commandInput').value.trim();
+            if (!rawInput) return;
+
+            const input = normalizeText(rawInput);
+
+            // Find player
+            let foundPlayer = null;
+            let remainingText = input;
+
+            for (const player of appState.players) {
+                const playerNameNorm = normalizeText(player.name);
+                if (input.startsWith(playerNameNorm + ' ') || input === playerNameNorm) {
+                    foundPlayer = player;
+                    remainingText = input.substring(playerNameNorm.length).trim();
+                    break;
+                }
+            }
+
+            if (!foundPlayer) {
+                for (const player of appState.players) {
+                    const playerNameNorm = normalizeText(player.name);
+                    const firstWord = input.split(' ')[0];
+                    if (playerNameNorm.startsWith(firstWord) && firstWord.length >= 2) {
+                        foundPlayer = player;
+                        remainingText = input.substring(firstWord.length).trim();
+                        break;
+                    }
+                }
+            }
+
+            if (!foundPlayer) {
+                showResult('Oyuncu bulunamadi! Kadro: ' + appState.players.map(p => p.name).join(', '), 'error');
+                return;
+            }
+
+            // Check for count
+            let count = 1;
+            const numberMatch = remainingText.match(/^(\d+)\s+/);
+            if (numberMatch) {
+                count = parseInt(numberMatch[1]);
+                remainingText = remainingText.substring(numberMatch[0].length);
+            }
+
+            // Find stat
+            let foundStat = null;
+            let foundStatKey = null;
+            let maxMatchLength = 0;
+
+            for (const [key, stat] of Object.entries(STAT_DEFINITIONS)) {
+                for (const alias of stat.aliases) {
+                    const aliasNorm = normalizeText(alias);
+                    if (remainingText.includes(aliasNorm)) {
+                        if (aliasNorm.length > maxMatchLength) {
+                            maxMatchLength = aliasNorm.length;
+                            foundStat = stat;
+                            foundStatKey = key;
+                        }
+                    }
+                }
+            }
+
+            if (!foundStat) {
+                showResult('Istatistik anlasilamadi! Ornek: "dogru pas", "sut+", "gol"', 'error');
+                return;
+            }
+
+            // Update stat
+            appState.stats[foundPlayer.id][foundStatKey] += count;
+
+            const logMessage = `${foundPlayer.name}: ${foundStat.name}${count > 1 ? ' x' + count : ''} (${appState.currentMinute}')`;
+
+            const logEntry = {
+                time: appState.currentMinute,
+                message: logMessage,
+                timestamp: new Date().toISOString(),
+                playerId: foundPlayer.id,
+                statKey: foundStatKey,
+                count: count
+            };
+            appState.logs.push(logEntry);
+
+            document.getElementById('commandInput').value = '';
+            saveToStorage();
+            renderStatsTable();
+            renderLogs();
+            showResult(logMessage, 'success');
+        }
+
+        function addLog(message) {
+            const log = {
+                time: appState.currentMinute,
+                message: message,
+                timestamp: new Date().toISOString()
+            };
+            appState.logs.push(log);
+            saveToStorage();
+            renderLogs();
+        }
+
+        function undoLast() {
+            if (appState.logs.length === 0) {
+                showResult('Geri alinacak kayit yok!', 'error');
+                return;
+            }
+
+            const lastLog = appState.logs.pop();
+
+            if (lastLog.playerId && lastLog.statKey && lastLog.count) {
+                if (appState.stats[lastLog.playerId] && appState.stats[lastLog.playerId][lastLog.statKey] !== undefined) {
+                    appState.stats[lastLog.playerId][lastLog.statKey] -= lastLog.count;
+                    if (appState.stats[lastLog.playerId][lastLog.statKey] < 0) {
+                        appState.stats[lastLog.playerId][lastLog.statKey] = 0;
+                    }
+                }
+            }
+
+            saveToStorage();
+            renderLogs();
+            renderStatsTable();
+            showResult('Geri alindi: ' + lastLog.message, 'success');
+        }
+
+        // ============== RENDER FUNCTIONS ==============
+        function renderAll() {
+            renderPlayers();
+            renderStatsTable();
+            renderLogs();
+            document.getElementById('currentMinute').textContent = appState.currentMinute;
+            document.getElementById('minuteInput').value = appState.currentMinute;
+        }
+
+        function renderPlayers() {
+            const list = document.getElementById('playerList');
+            list.innerHTML = '';
+
+            if (appState.players.length === 0) {
+                list.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:20px;">Oyuncu ekleyin</p>';
+                return;
+            }
+
+            appState.players.forEach(player => {
+                calculatePlayerMinutes(player);
+
+                const div = document.createElement('div');
+                div.className = `player-item ${player.isOnField ? 'on-field' : 'off-field'}`;
+                div.innerHTML = `
+                    <div class="player-info">
+                        <h3>${player.name}</h3>
+                        <span>${player.totalMinutes}' oynadi</span>
+                    </div>
+                    <div class="player-actions">
+                        <button class="btn ${player.isOnField ? 'btn-danger' : 'btn-success'}" onclick="togglePlayer(${player.id})">
+                            ${player.isOnField ? 'Cik' : 'Gir'}
+                        </button>
+                        <button class="btn btn-secondary" onclick="removePlayer(${player.id})">✕</button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function renderStatsTable() {
+            const table = document.getElementById('statsTable');
+
+            if (appState.players.length === 0) {
+                table.innerHTML = '<tr><td style="padding:40px;color:var(--text-muted);text-align:center;">Oyuncu ekleyince istatistikler gorunecek</td></tr>';
+                return;
+            }
+
+            // Header
+            let headerHTML = '<tr><th class="player-col">Oyuncu</th><th>Sure</th>';
+            headerHTML += '<th class="summary-col">TB</th><th class="summary-col">HESAP</th><th class="summary-col">FARK</th>';
+            headerHTML += '<th class="summary-col">OLU+</th><th class="summary-col">OLU-</th><th class="summary-col">ORAN</th>';
+
+            Object.entries(STAT_DEFINITIONS).forEach(([key, stat]) => {
+                if (key === 'topla_bulusma') return;
+                let colClass = '';
+                if (POSITIVE_STATS.includes(key)) colClass = 'positive-col';
+                else if (NEGATIVE_STATS.includes(key)) colClass = 'negative-col';
+                headerHTML += `<th class="${colClass}" title="${stat.name}">${stat.short}</th>`;
+            });
+            headerHTML += '</tr>';
+
+            // Body
+            let bodyHTML = '';
+            appState.players.forEach(player => {
+                calculatePlayerMinutes(player);
+
+                let positiveTotal = 0;
+                let negativeTotal = 0;
+
+                POSITIVE_STATS.forEach(key => {
+                    positiveTotal += appState.stats[player.id]?.[key] || 0;
+                });
+                NEGATIVE_STATS.forEach(key => {
+                    negativeTotal += appState.stats[player.id]?.[key] || 0;
+                });
+
+                const ratio = negativeTotal > 0 ? (positiveTotal / negativeTotal).toFixed(2) : (positiveTotal > 0 ? '∞' : '-');
+                const hesap = positiveTotal + negativeTotal;
+                const tb = appState.stats[player.id]?.['topla_bulusma'] || 0;
+                const fark = tb - hesap;
+
+                bodyHTML += `<tr><td class="player-col">${player.name}</td><td>${player.totalMinutes}'</td>`;
+                bodyHTML += `<td class="summary-ratio">${tb || '-'}</td>`;
+                bodyHTML += `<td class="summary-ratio">${hesap || '-'}</td>`;
+
+                if (fark === 0 && tb > 0) {
+                    bodyHTML += `<td class="summary-positive">✓</td>`;
+                } else if (fark === 0) {
+                    bodyHTML += `<td>-</td>`;
+                } else {
+                    bodyHTML += `<td class="summary-negative">${fark > 0 ? '+' : ''}${fark}</td>`;
+                }
+
+                bodyHTML += `<td class="summary-positive">${positiveTotal || '-'}</td>`;
+                bodyHTML += `<td class="summary-negative">${negativeTotal || '-'}</td>`;
+                bodyHTML += `<td class="summary-ratio">${ratio}</td>`;
+
+                Object.keys(STAT_DEFINITIONS).forEach(key => {
+                    if (key === 'topla_bulusma') return;
+                    const value = appState.stats[player.id]?.[key] || 0;
+                    let cellClass = '';
+                    if (value > 0) {
+                        if (POSITIVE_STATS.includes(key)) cellClass = 'positive-value';
+                        else if (NEGATIVE_STATS.includes(key)) cellClass = 'negative-value';
+                        else cellClass = 'has-value';
+                    }
+                    bodyHTML += `<td class="${cellClass}">${value || '-'}</td>`;
+                });
+
+                bodyHTML += '</tr>';
+            });
+
+            table.innerHTML = headerHTML + bodyHTML;
+        }
+
+        function renderLogs() {
+            const list = document.getElementById('logList');
+            list.innerHTML = '';
+
+            if (appState.logs.length === 0) {
+                list.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:20px;">Henuz kayit yok</p>';
+                return;
+            }
+
+            [...appState.logs].reverse().forEach(log => {
+                const div = document.createElement('div');
+                div.className = 'log-item';
+                div.innerHTML = `
+                    <span class="log-time">${log.time}'</span>
+                    <span class="log-message">${log.message}</span>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function renderTeamSummary() {
+            const container = document.getElementById('teamSummary');
+
+            if (appState.players.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:40px;">Oyuncu ekleyince takim ozeti gorunecek</p>';
+                return;
+            }
+
+            let teamTotals = {};
+            Object.keys(STAT_DEFINITIONS).forEach(key => teamTotals[key] = 0);
+
+            let teamPositive = 0, teamNegative = 0, teamTB = 0;
+
+            appState.players.forEach(player => {
+                Object.keys(STAT_DEFINITIONS).forEach(key => {
+                    teamTotals[key] += appState.stats[player.id]?.[key] || 0;
+                });
+                POSITIVE_STATS.forEach(key => teamPositive += appState.stats[player.id]?.[key] || 0);
+                NEGATIVE_STATS.forEach(key => teamNegative += appState.stats[player.id]?.[key] || 0);
+                teamTB += appState.stats[player.id]?.['topla_bulusma'] || 0;
+            });
+
+            const teamRatio = teamNegative > 0 ? (teamPositive / teamNegative).toFixed(2) : (teamPositive > 0 ? '∞' : '-');
+            const hesap = teamPositive + teamNegative;
+            const fark = teamTB - hesap;
+
+            let html = `
+                <div class="summary-grid">
+                    <div class="summary-card accent"><div class="value">${teamTB}</div><div class="label">Topla Bulusma</div></div>
+                    <div class="summary-card positive"><div class="value">${teamPositive}</div><div class="label">Olumlu Kullanim</div></div>
+                    <div class="summary-card negative"><div class="value">${teamNegative}</div><div class="label">Olumsuz Kullanim</div></div>
+                    <div class="summary-card accent"><div class="value">${teamRatio}</div><div class="label">Oran (+/-)</div></div>
+                    <div class="summary-card ${fark === 0 ? 'positive' : 'negative'}"><div class="value">${fark === 0 ? '✓' : fark}</div><div class="label">Fark Kontrolu</div></div>
+                    <div class="summary-card positive"><div class="value">${teamTotals['gol'] || 0}</div><div class="label">Gol</div></div>
+                    <div class="summary-card positive"><div class="value">${teamTotals['asist'] || 0}</div><div class="label">Asist</div></div>
+                    <div class="summary-card"><div class="value">${(teamTotals['sut_arti'] || 0) + (teamTotals['sut_eksi'] || 0)}</div><div class="label">Toplam Sut</div></div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // ============== TAB & MODAL ==============
+        function showTab(tabName) {
+            document.querySelectorAll('.card-body .tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+
+            if (tabName === 'team') renderTeamSummary();
+        }
+
+        function showResult(message, type) {
+            const result = document.getElementById('commandResult');
+            result.textContent = message;
+            result.className = 'command-result ' + type;
+            setTimeout(() => { result.className = 'command-result'; }, 4000);
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // ============== REPORTS ==============
+        let currentReportTab = 'match';
+
+        function showReports() {
+            currentReportTab = 'match';
+            renderReportContent();
+            document.getElementById('reportsModal').classList.add('active');
+        }
+
+        function showReportTab(tabName) {
+            currentReportTab = tabName;
+            document.querySelectorAll('#reportsModal .tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderReportContent();
+        }
+
+        function renderReportContent() {
+            const container = document.getElementById('reportContent');
+
+            if (appState.matches.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:40px;">Henuz kaydedilmis mac yok.</p>';
+                return;
+            }
+
+            if (currentReportTab === 'match') renderMatchReport(container);
+            else if (currentReportTab === 'player') renderPlayerReport(container);
+            else if (currentReportTab === 'season') renderSeasonReport(container);
+        }
+
+        function renderMatchReport(container) {
+            let html = '<div style="max-height:50vh;overflow-y:auto;">';
+
+            appState.matches.slice().reverse().forEach(match => {
+                const hasScore = match.scoreHome !== null && match.scoreAway !== null;
+                const scoreText = hasScore ? `${match.scoreHome} - ${match.scoreAway}` : 'Skor yok';
+                let scoreClass = '';
+                if (hasScore) {
+                    if (match.scoreHome > match.scoreAway) scoreClass = 'win';
+                    else if (match.scoreHome < match.scoreAway) scoreClass = 'loss';
+                    else scoreClass = 'draw';
+                }
+
+                html += `
+                    <div class="match-history-item">
+                        <div class="match-info-text">
+                            <h4>${match.name}</h4>
+                            <span>${match.date} • ${match.players?.length || 0} oyuncu</span>
+                        </div>
+                        <div class="match-score ${scoreClass}">${scoreText}</div>
+                        <button class="btn btn-primary" onclick="showMatchDetail(${match.id})">Detay</button>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function renderPlayerReport(container) {
+            const allPlayers = new Map();
+
+            appState.matches.forEach(match => {
+                if (match.players) {
+                    match.players.forEach(player => {
+                        if (!allPlayers.has(player.name)) {
+                            allPlayers.set(player.name, { name: player.name, matchCount: 0, totalMinutes: 0, stats: {} });
+                            Object.keys(STAT_DEFINITIONS).forEach(key => allPlayers.get(player.name).stats[key] = 0);
+                        }
+
+                        const p = allPlayers.get(player.name);
+                        p.matchCount++;
+                        p.totalMinutes += player.totalMinutes || 0;
+
+                        if (match.stats && match.stats[player.id]) {
+                            Object.keys(STAT_DEFINITIONS).forEach(key => {
+                                p.stats[key] += match.stats[player.id][key] || 0;
+                            });
+                        }
+                    });
+                }
+            });
+
+            let html = '<div style="max-height:50vh;overflow-y:auto;">';
+
+            allPlayers.forEach((player, name) => {
+                let positiveTotal = 0, negativeTotal = 0;
+                POSITIVE_STATS.forEach(key => positiveTotal += player.stats[key] || 0);
+                NEGATIVE_STATS.forEach(key => negativeTotal += player.stats[key] || 0);
+                const ratio = negativeTotal > 0 ? (positiveTotal / negativeTotal).toFixed(2) : (positiveTotal > 0 ? '∞' : '-');
+
+                html += `
+                    <div class="match-history-item">
+                        <div class="match-info-text">
+                            <h4>${name}</h4>
+                            <span>${player.matchCount} mac • ${player.totalMinutes}' oynadi</span>
+                        </div>
+                        <div style="display:flex;gap:16px;align-items:center;">
+                            <div style="text-align:center"><div style="color:var(--success);font-weight:600;">${positiveTotal}</div><div style="font-size:0.7rem;color:var(--text-muted);">OLU+</div></div>
+                            <div style="text-align:center"><div style="color:var(--danger);font-weight:600;">${negativeTotal}</div><div style="font-size:0.7rem;color:var(--text-muted);">OLU-</div></div>
+                            <div style="text-align:center"><div style="color:var(--accent-primary);font-weight:600;">${ratio}</div><div style="font-size:0.7rem;color:var(--text-muted);">ORAN</div></div>
+                            <div style="text-align:center"><div style="font-weight:600;">${player.stats['gol'] || 0}</div><div style="font-size:0.7rem;color:var(--text-muted);">GOL</div></div>
+                        </div>
+                        <button class="btn btn-primary" onclick="showPlayerDetail('${name}')">Detay</button>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function renderSeasonReport(container) {
+            let totalMatches = appState.matches.length;
+            let wins = 0, draws = 0, losses = 0;
+            let goalsFor = 0, goalsAgainst = 0;
+            let seasonStats = {};
+            Object.keys(STAT_DEFINITIONS).forEach(key => seasonStats[key] = 0);
+
+            appState.matches.forEach(match => {
+                if (match.scoreHome !== null && match.scoreAway !== null) {
+                    goalsFor += match.scoreHome;
+                    goalsAgainst += match.scoreAway;
+                    if (match.scoreHome > match.scoreAway) wins++;
+                    else if (match.scoreHome < match.scoreAway) losses++;
+                    else draws++;
+                }
+
+                if (match.players && match.stats) {
+                    match.players.forEach(player => {
+                        Object.keys(STAT_DEFINITIONS).forEach(key => {
+                            seasonStats[key] += match.stats[player.id]?.[key] || 0;
+                        });
+                    });
+                }
+            });
+
+            let seasonPositive = 0, seasonNegative = 0;
+            POSITIVE_STATS.forEach(key => seasonPositive += seasonStats[key] || 0);
+            NEGATIVE_STATS.forEach(key => seasonNegative += seasonStats[key] || 0);
+            const seasonRatio = seasonNegative > 0 ? (seasonPositive / seasonNegative).toFixed(2) : (seasonPositive > 0 ? '∞' : '-');
+
+            container.innerHTML = `
+                <div class="summary-grid">
+                    <div class="summary-card"><div class="value">${totalMatches}</div><div class="label">Toplam Mac</div></div>
+                    <div class="summary-card positive"><div class="value">${wins}</div><div class="label">Galibiyet</div></div>
+                    <div class="summary-card" style="--value-color:#f59e0b"><div class="value" style="color:#f59e0b">${draws}</div><div class="label">Beraberlik</div></div>
+                    <div class="summary-card negative"><div class="value">${losses}</div><div class="label">Maglubiyet</div></div>
+                    <div class="summary-card positive"><div class="value">${goalsFor}</div><div class="label">Atilan Gol</div></div>
+                    <div class="summary-card negative"><div class="value">${goalsAgainst}</div><div class="label">Yenilen Gol</div></div>
+                    <div class="summary-card positive"><div class="value">${seasonPositive}</div><div class="label">Toplam OLU+</div></div>
+                    <div class="summary-card negative"><div class="value">${seasonNegative}</div><div class="label">Toplam OLU-</div></div>
+                    <div class="summary-card accent"><div class="value">${seasonRatio}</div><div class="label">Sezon Orani</div></div>
+                </div>
+            `;
+        }
+
+        function showMatchDetail(matchId) {
+            const match = appState.matches.find(m => m.id === matchId);
+            if (!match) return;
+
+            const scoreText = (match.scoreHome !== null && match.scoreAway !== null) ? `${match.scoreHome} - ${match.scoreAway}` : '';
+            document.getElementById('matchDetailTitle').textContent = `${match.name} ${scoreText} (${match.date})`;
+
+            let html = '<table class="stats-table"><tr><th class="player-col">Oyuncu</th><th>Sure</th>';
+            html += '<th class="summary-col">TB</th><th class="summary-col">OLU+</th><th class="summary-col">OLU-</th><th class="summary-col">ORAN</th>';
+
+            Object.entries(STAT_DEFINITIONS).forEach(([key, stat]) => {
+                if (key === 'topla_bulusma') return;
+                let colClass = '';
+                if (POSITIVE_STATS.includes(key)) colClass = 'positive-col';
+                else if (NEGATIVE_STATS.includes(key)) colClass = 'negative-col';
+                html += `<th class="${colClass}">${stat.short}</th>`;
+            });
+            html += '</tr>';
+
+            if (match.players) {
+                match.players.forEach(player => {
+                    let positiveTotal = 0, negativeTotal = 0;
+                    POSITIVE_STATS.forEach(key => positiveTotal += match.stats[player.id]?.[key] || 0);
+                    NEGATIVE_STATS.forEach(key => negativeTotal += match.stats[player.id]?.[key] || 0);
+                    const ratio = negativeTotal > 0 ? (positiveTotal / negativeTotal).toFixed(2) : (positiveTotal > 0 ? '∞' : '-');
+                    const tb = match.stats[player.id]?.['topla_bulusma'] || 0;
+
+                    html += `<tr><td class="player-col">${player.name}</td><td>${player.totalMinutes || 0}'</td>`;
+                    html += `<td class="summary-ratio">${tb || '-'}</td>`;
+                    html += `<td class="summary-positive">${positiveTotal || '-'}</td>`;
+                    html += `<td class="summary-negative">${negativeTotal || '-'}</td>`;
+                    html += `<td class="summary-ratio">${ratio}</td>`;
+
+                    Object.keys(STAT_DEFINITIONS).forEach(key => {
+                        if (key === 'topla_bulusma') return;
+                        const value = match.stats[player.id]?.[key] || 0;
+                        let cellClass = '';
+                        if (value > 0) {
+                            if (POSITIVE_STATS.includes(key)) cellClass = 'positive-value';
+                            else if (NEGATIVE_STATS.includes(key)) cellClass = 'negative-value';
+                            else cellClass = 'has-value';
+                        }
+                        html += `<td class="${cellClass}">${value || '-'}</td>`;
+                    });
+                    html += '</tr>';
+                });
+            }
+
+            html += '</table>';
+            document.getElementById('matchDetailContent').innerHTML = html;
+            document.getElementById('matchDetailModal').classList.add('active');
+        }
+
+        function showPlayerDetail(playerName) {
+            document.getElementById('playerDetailTitle').textContent = `${playerName} - Tum Maclar`;
+
+            let html = '<table class="stats-table"><tr><th class="player-col">Mac</th><th>Tarih</th><th>Skor</th><th>Sure</th>';
+            html += '<th class="summary-col">TB</th><th class="summary-col">OLU+</th><th class="summary-col">OLU-</th><th class="summary-col">ORAN</th>';
+
+            const importantStats = ['gol', 'asist', 'sut_arti', 'pas_arti'];
+            importantStats.forEach(key => {
+                if (STAT_DEFINITIONS[key]) html += `<th>${STAT_DEFINITIONS[key].short}</th>`;
+            });
+            html += '</tr>';
+
+            appState.matches.forEach(match => {
+                if (!match.players) return;
+                const player = match.players.find(p => p.name === playerName);
+                if (!player) return;
+
+                const scoreText = (match.scoreHome !== null && match.scoreAway !== null) ? `${match.scoreHome}-${match.scoreAway}` : '-';
+                let positiveTotal = 0, negativeTotal = 0;
+                POSITIVE_STATS.forEach(key => positiveTotal += match.stats[player.id]?.[key] || 0);
+                NEGATIVE_STATS.forEach(key => negativeTotal += match.stats[player.id]?.[key] || 0);
+                const ratio = negativeTotal > 0 ? (positiveTotal / negativeTotal).toFixed(2) : (positiveTotal > 0 ? '∞' : '-');
+                const tb = match.stats[player.id]?.['topla_bulusma'] || 0;
+
+                html += `<tr><td class="player-col">${match.name}</td><td>${match.date}</td><td>${scoreText}</td><td>${player.totalMinutes || 0}'</td>`;
+                html += `<td>${tb || '-'}</td><td class="summary-positive">${positiveTotal || '-'}</td><td class="summary-negative">${negativeTotal || '-'}</td><td class="summary-ratio">${ratio}</td>`;
+
+                importantStats.forEach(key => {
+                    const val = match.stats[player.id]?.[key] || 0;
+                    let cellClass = val > 0 ? 'has-value' : '';
+                    if (POSITIVE_STATS.includes(key) && val > 0) cellClass = 'positive-value';
+                    html += `<td class="${cellClass}">${val || '-'}</td>`;
+                });
+                html += '</tr>';
+            });
+
+            html += '</table>';
+            document.getElementById('playerDetailContent').innerHTML = html;
+            document.getElementById('playerDetailModal').classList.add('active');
+        }
+
+        // ============== EVENT LISTENERS ==============
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.classList.remove('active');
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(m => m.classList.remove('active'));
+            }
+        });
+    </script>
+</body>
+</html>

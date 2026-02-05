@@ -672,11 +672,16 @@
             recognition.lang = 'tr-TR';
 
             recognition.onresult = (event) => {
-                let transcript = '';
                 for (let i = event.resultIndex; i < event.results.length; i++) {
                     if (event.results[i].isFinal) {
-                        transcript = event.results[i][0].transcript.trim();
-                        processCommand(transcript);
+                        const transcript = event.results[i][0].transcript.trim();
+                        // Her cümleyi ayrı komutlara böl (nokta, virgül veya "sonra" ile)
+                        const parts = transcript.split(/[.,]|\bsonra\b|\bve\b/i).map(p => p.trim()).filter(p => p.length > 0);
+                        parts.forEach(part => {
+                            if (part.length > 2) {
+                                processCommand(part);
+                            }
+                        });
                     } else {
                         document.getElementById('micHint').textContent = event.results[i][0].transcript + '...';
                     }

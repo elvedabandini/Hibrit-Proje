@@ -537,12 +537,10 @@
             </div>
 
             <div class="mic-section">
-                <button class="mic-btn" id="micBtn"
-                    ontouchstart="startRecording()" ontouchend="stopRecording()"
-                    onmousedown="startRecording()" onmouseup="stopRecording()">
+                <button class="mic-btn" id="micBtn" onclick="toggleRecording()">
                     🎤
                 </button>
-                <p class="mic-hint" id="micHint">Basılı tutarak konuşun</p>
+                <p class="mic-hint" id="micHint">Mikrofona dokunun</p>
             </div>
 
             <div class="command-list">
@@ -599,7 +597,7 @@
         const DEFAULT_PLAYERS = [
             'Kaan', 'Alkan', 'Ozzy', 'Ulaş', 'Emre', 'Mustafa', 'Necdet',
             'Emir', 'Onur', 'Yalçın', 'Barış', 'Çağlar', 'Haluk', 'Kemal',
-            'Bahadır', 'Türker', 'Uysal', 'Yusuf'
+            'Bahadır', 'Türker', 'Uysal', 'Yusuf', 'Ali'
         ];
 
         // Stats with aliases
@@ -669,7 +667,7 @@
 
             const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
             recognition = new SR();
-            recognition.continuous = false;
+            recognition.continuous = true;  // Sürekli dinle, her seferinde izin sorma
             recognition.interimResults = true;
             recognition.lang = 'tr-TR';
 
@@ -680,52 +678,71 @@
                         transcript = event.results[i][0].transcript.trim();
                         processCommand(transcript);
                     } else {
-                        document.getElementById('micHint').textContent = event.results[i][0].transcript;
+                        document.getElementById('micHint').textContent = event.results[i][0].transcript + '...';
                     }
                 }
             };
 
             recognition.onerror = (e) => {
                 console.error('Speech error:', e);
-                stopRecordingUI();
+                // Restart if still should be recording
+                if (isRecording && e.error !== 'aborted') {
+                    setTimeout(() => {
+                        if (isRecording) {
+                            try { recognition.start(); } catch(err) {}
+                        }
+                    }, 100);
+                }
             };
 
             recognition.onend = () => {
-                stopRecordingUI();
+                // Auto-restart if still in recording mode
+                if (isRecording) {
+                    setTimeout(() => {
+                        if (isRecording) {
+                            try {
+                                recognition.start();
+                                document.getElementById('micHint').textContent = 'Dinleniyor... (durdurmak için dokunun)';
+                            } catch(err) {}
+                        }
+                    }, 100);
+                }
             };
         }
 
-        function startRecording() {
-            if (!recognition || isRecording) return;
+        function toggleRecording() {
+            if (!recognition) return;
 
-            try {
-                recognition.start();
-                isRecording = true;
-                document.getElementById('micBtn').classList.add('recording');
-                document.getElementById('micHint').textContent = 'Dinleniyor...';
-                document.getElementById('micHint').classList.add('recording');
-
-                // Haptic feedback
-                if (navigator.vibrate) navigator.vibrate(50);
-            } catch (e) {
-                console.error('Start error:', e);
-            }
-        }
-
-        function stopRecording() {
-            if (!recognition || !isRecording) return;
-
-            try {
+            if (isRecording) {
+                // Stop
                 recognition.stop();
-            } catch (e) {
-                console.error('Stop error:', e);
+                isRecording = false;
+                document.getElementById('micBtn').classList.remove('recording');
+                document.getElementById('micBtn').textContent = '🎤';
+                document.getElementById('micHint').textContent = 'Mikrofona dokunun';
+                document.getElementById('micHint').classList.remove('recording');
+            } else {
+                // Start
+                try {
+                    recognition.start();
+                    isRecording = true;
+                    document.getElementById('micBtn').classList.add('recording');
+                    document.getElementById('micBtn').textContent = '⏹️';
+                    document.getElementById('micHint').textContent = 'Dinleniyor... (durdurmak için dokunun)';
+                    document.getElementById('micHint').classList.add('recording');
+
+                    if (navigator.vibrate) navigator.vibrate(50);
+                } catch (e) {
+                    console.error('Start error:', e);
+                }
             }
         }
 
         function stopRecordingUI() {
             isRecording = false;
             document.getElementById('micBtn').classList.remove('recording');
-            document.getElementById('micHint').textContent = 'Basılı tutarak konuşun';
+            document.getElementById('micBtn').textContent = '🎤';
+            document.getElementById('micHint').textContent = 'Mikrofona dokunun';
             document.getElementById('micHint').classList.remove('recording');
         }
 
@@ -770,14 +787,47 @@
                 text: text,
                 player: player,
                 stat: stat,
-                saved: false
+                saved: player && stat ? true : false // Otomatik kaydet eğer ikisi de varsa
             };
 
             commands.unshift(command);
+
+            // Eğer oyuncu ve stat varsa otomatik kaydet
+            if (player && stat && isOnline && currentMatch) {
+                saveToSupabase(player, stat.id);
+            }
+
             renderCommands();
 
             // Haptic
-            if (navigator.vibrate) navigator.vibrate([30, 30, 30]);
+            if (navigator.vibrate) navigator.vibrate(player && stat ? 100 : [30, 30, 30]);
+        }
+
+        async function saveToSupabase(playerName, statId) {
+            if (!isOnline || !currentMatch) return;
+
+            try {
+                // Önce mevcut değeri al
+                const { data: existing } = await db.from('match_stats')
+                    .select('value')
+                    .eq('match_id', currentMatch.id)
+                    .eq('player_name', playerName)
+                    .eq('stat_type', statId)
+                    .single();
+
+                const newValue = (existing?.value || 0) + 1;
+
+                await db.from('match_stats').upsert({
+                    match_id: currentMatch.id,
+                    player_name: playerName,
+                    stat_type: statId,
+                    value: newValue
+                }, { onConflict: 'match_id,player_name,stat_type' });
+
+                console.log(`✅ Kaydedildi: ${playerName} - ${statId}`);
+            } catch (e) {
+                console.error('Save error:', e);
+            }
         }
 
         function normalizeText(text) {

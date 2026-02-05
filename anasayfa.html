@@ -8,6 +8,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <!-- Supabase SDK -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
     <style>
         /* Mobile-first ana sayfa stilleri */
         .page-container {
@@ -779,17 +781,23 @@
         ];
 
         // ========== Sayfa Yükleme ==========
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             initTheme();
-            loadMatches();
+
+            // Supabase'i başlat
+            await DB.init();
+
+            // Maçları yükle
+            await loadMatches();
+
             initSpeechRecognitionLocal();
             loadStartingPlayers();
             loadStatButtons();
         });
 
         // ========== Maç Listesi ==========
-        function loadMatches() {
-            const matches = getMatches();
+        async function loadMatches() {
+            const matches = await DB.getMatches();
             const matchList = document.getElementById('matchList');
             const emptyState = document.getElementById('emptyState');
 

@@ -2093,7 +2093,7 @@
             }
         }
 
-        function confirmStartingEleven() {
+        async function confirmStartingEleven() {
             if (startingEleven.length !== 11) {
                 showNotification('Tam 11 oyuncu seçmelisiniz!', 'error');
                 return;
@@ -2117,7 +2117,7 @@
                 players: allMatchPlayers // Tüm oyuncular
             };
 
-            currentMatch = createMatch(matchData);
+            currentMatch = await DB.createMatch(matchData);
             currentMatch.currentMinute = 0;
             currentMatch.startingEleven = startingEleven.map(p => p.name);
             currentMatch.substitutions = [];
@@ -2151,7 +2151,7 @@
             });
         }
 
-        function confirmQuickImport() {
+        async function confirmQuickImport() {
             if (!parsedMatchData) return;
 
             // Eşleşen oyuncuları seç
@@ -2167,7 +2167,7 @@
                 players: selectedPlayers
             };
 
-            currentMatch = createMatch(matchData);
+            currentMatch = await DB.createMatch(matchData);
             currentMatch.currentMinute = 0;
             saveToStorage(STORAGE_KEYS.CURRENT_MATCH, currentMatch);
 
@@ -2379,7 +2379,7 @@
         // ========================================
         // Maç Başlat
         // ========================================
-        document.getElementById('startMatchBtn').addEventListener('click', () => {
+        document.getElementById('startMatchBtn').addEventListener('click', async () => {
             if (selectedPlayers.length !== 11) {
                 showNotification('Tam 11 oyuncu seçmelisiniz!', 'error');
                 return;
@@ -2392,7 +2392,7 @@
                 players: selectedPlayers
             };
 
-            currentMatch = createMatch(matchData);
+            currentMatch = await DB.createMatch(matchData);
             currentMatch.currentMinute = 0;
             saveToStorage(STORAGE_KEYS.CURRENT_MATCH, currentMatch);
 

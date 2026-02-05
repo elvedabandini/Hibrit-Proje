@@ -3,3274 +3,1050 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#1e1b4b">
-    <title>Maç Girişi - Futbol İstatistik</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-    <!-- Supabase SDK -->
+    <title>Sesli Maç Girişi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
     <style>
-        .match-setup {
-            display: grid;
-            grid-template-columns: 1fr 300px;
-            gap: 20px;
-            margin-top: 20px;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
-        @media (max-width: 900px) {
-            .match-setup {
-                grid-template-columns: 1fr;
-            }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f0f1a;
+            color: #fff;
+            min-height: 100vh;
         }
 
-        .player-selection-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 10px;
-            max-height: 400px;
-            overflow-y: auto;
-            padding: 4px;
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 16px;
         }
 
-        .selectable-player {
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #2d2d4a;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status {
+            font-size: 0.8rem;
+            color: #6b6b80;
+            margin-top: 8px;
+        }
+
+        .status.online { color: #10b981; }
+        .status.offline { color: #ef4444; }
+
+        /* Views */
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Match List */
+        .match-list {
             display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 14px;
-            background: var(--bg-card);
-            border: 2px solid transparent;
-            border-radius: 10px;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .match-card {
+            background: #1a1a2e;
+            border: 1px solid #2d2d4a;
+            border-radius: 12px;
+            padding: 16px;
             cursor: pointer;
             transition: all 0.2s;
         }
 
-        .selectable-player:hover {
-            border-color: var(--accent-primary);
+        .match-card:hover {
+            border-color: #6366f1;
+            transform: translateY(-2px);
         }
 
-        .selectable-player.selected {
-            border-color: var(--success);
-            background: var(--success-bg);
+        .match-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
         }
 
-        .selectable-player .number {
-            width: 28px;
-            height: 28px;
-            background: var(--bg-input);
+        .match-card .meta {
+            font-size: 0.85rem;
+            color: #a0a0b0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b6b80;
+        }
+
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: #1a1a2e;
+            color: #fff;
+            border: 1px solid #2d2d4a;
+        }
+
+        /* Match Entry View */
+        .match-header {
+            background: #1a1a2e;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .match-header .back-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .match-header .title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .match-header .minute {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        /* Mic Button */
+        .mic-section {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .mic-btn {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .mic-btn:active {
+            transform: scale(0.95);
+        }
+
+        .mic-btn.recording {
+            background: #ef4444;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); }
+        }
+
+        .mic-hint {
+            margin-top: 16px;
+            color: #6b6b80;
+            font-size: 0.9rem;
+        }
+
+        .mic-hint.recording {
+            color: #ef4444;
+        }
+
+        /* Command List */
+        .command-list {
+            background: #1a1a2e;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .command-list-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid #2d2d4a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .command-list-header .count {
+            background: #6366f1;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+        }
+
+        .commands {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .command-item {
+            padding: 14px 16px;
+            border-bottom: 1px solid #2d2d4a;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .command-item:last-child {
+            border-bottom: none;
+        }
+
+        .command-item:hover {
+            background: #252542;
+        }
+
+        .command-item.saved {
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .command-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #2d2d4a;
             border-radius: 6px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 600;
-            font-size: 0.8rem;
+            flex-shrink: 0;
         }
 
-        .selectable-player.selected .number {
-            background: var(--success);
+        .command-item.saved .command-checkbox {
+            background: #10b981;
+            border-color: #10b981;
+        }
+
+        .command-item.saved .command-checkbox::after {
+            content: '✓';
             color: white;
+            font-size: 14px;
         }
 
-        .selected-count {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 12px 16px;
-            background: var(--bg-card);
-            border-radius: 10px;
-            margin-bottom: 16px;
+        .command-content {
+            flex: 1;
         }
 
-        .selected-count .count {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--accent-primary);
+        .command-text {
+            font-size: 0.95rem;
+            margin-bottom: 4px;
         }
 
-        .selected-count.full .count {
-            color: var(--success);
+        .command-parsed {
+            font-size: 0.8rem;
+            color: #6b6b80;
         }
 
-        .selected-count.over .count {
-            color: var(--danger);
+        .command-parsed .player {
+            color: #6366f1;
         }
 
-        /* Stats Entry Section */
-        .stats-entry {
-            display: none;
+        .command-parsed .stat {
+            color: #10b981;
         }
 
-        .stats-entry.active {
-            display: block;
+        .command-parsed .unknown {
+            color: #f59e0b;
         }
 
-        .match-header-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 16px 20px;
-            background: var(--bg-card);
-            border-radius: 12px;
+        /* Bottom Sheet */
+        .bottom-sheet-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .bottom-sheet-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .bottom-sheet {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1a1a2e;
+            border-radius: 20px 20px 0 0;
+            z-index: 101;
+            transform: translateY(100%);
+            transition: transform 0.3s;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .bottom-sheet-overlay.active .bottom-sheet {
+            transform: translateY(0);
+        }
+
+        .bottom-sheet-handle {
+            width: 40px;
+            height: 4px;
+            background: #2d2d4a;
+            border-radius: 2px;
+            margin: 12px auto;
+        }
+
+        .bottom-sheet-content {
+            padding: 0 20px 30px;
+        }
+
+        .bottom-sheet h3 {
+            text-align: center;
             margin-bottom: 20px;
-        }
-
-        .match-info-display {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .match-info-display .opponent {
-            font-weight: 600;
             font-size: 1.1rem;
         }
 
-        .match-info-display .score {
-            font-size: 1.2rem;
-            font-weight: 700;
-            color: var(--accent-primary);
+        .edit-section {
+            margin-bottom: 20px;
         }
 
-        .minute-display-inline {
-            display: flex;
-            align-items: center;
+        .edit-label {
+            font-size: 0.8rem;
+            color: #6b6b80;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .edit-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
             gap: 8px;
         }
 
-        .minute-value-lg {
-            font-size: 2rem;
-            font-weight: 700;
-            background: var(--accent-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            min-width: 60px;
-            text-align: center;
-        }
-
-        .minute-controls {
-            display: flex;
-            gap: 4px;
-        }
-
-        .minute-btn {
-            width: 32px;
-            height: 32px;
-            border-radius: 6px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-input);
-            color: var(--text-primary);
-            font-weight: 600;
+        .edit-btn {
+            padding: 10px;
+            border: 1px solid #2d2d4a;
+            border-radius: 8px;
+            background: #252542;
+            color: #fff;
+            font-size: 0.85rem;
             cursor: pointer;
             transition: all 0.2s;
         }
 
-        .minute-btn:hover {
-            background: var(--accent-primary);
-            color: white;
+        .edit-btn:hover {
+            border-color: #6366f1;
         }
 
-        .players-bar-section {
-            background: var(--bg-card);
-            border-radius: 12px;
-            margin-bottom: 20px;
-            padding: 16px;
+        .edit-btn.selected {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-color: #6366f1;
         }
 
-        .players-bar-header {
-            margin-bottom: 12px;
+        .save-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
         }
 
-        .players-bar-title {
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: var(--text-secondary);
+        .save-actions .btn {
+            flex: 1;
         }
 
-        .active-players-bar {
+        .btn-danger {
+            background: transparent;
+            border: 1px solid #ef4444;
+            color: #ef4444;
+        }
+
+        /* New Match Form */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: #a0a0b0;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #2d2d4a;
+            border-radius: 10px;
+            background: #252542;
+            color: #fff;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #6366f1;
+        }
+
+        /* Player chips for selection */
+        .player-chips {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
         }
 
         .player-chip {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            border: 1px solid #2d2d4a;
             border-radius: 20px;
+            background: #252542;
+            color: #a0a0b0;
             font-size: 0.85rem;
             cursor: pointer;
             transition: all 0.2s;
         }
 
-        .player-chip:hover {
-            border-color: var(--accent-primary);
-        }
-
-        .player-chip.active {
-            background: var(--accent-gradient);
-            border-color: transparent;
+        .player-chip.selected {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-color: #6366f1;
             color: white;
         }
 
-        .player-chip .num {
-            font-weight: 600;
-            opacity: 0.7;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-            gap: 8px;
-        }
-
-        .stat-btn {
-            padding: 12px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            color: var(--text-primary);
-            font-size: 0.8rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s;
+        .selected-count {
             text-align: center;
-        }
-
-        .stat-btn:hover {
-            border-color: var(--accent-primary);
-            background: rgba(99, 102, 241, 0.1);
-        }
-
-        .stat-btn.positive {
-            border-left: 3px solid var(--success);
-        }
-
-        .stat-btn.negative {
-            border-left: 3px solid var(--danger);
-        }
-
-        .stat-btn .value {
-            display: block;
-            font-size: 1.2rem;
-            font-weight: 700;
-            margin-top: 4px;
-            color: var(--accent-primary);
-        }
-
-        /* Seçili Oyuncu Display */
-        .selected-player-display {
-            padding: 10px 20px;
-            background: var(--accent-gradient);
-            border-radius: 25px;
-            color: white;
-            font-weight: 600;
-            font-size: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            min-width: 180px;
-            justify-content: center;
-        }
-
-        .selected-player-display .no-player {
-            color: rgba(255,255,255,0.7);
-            font-weight: 400;
-            font-size: 0.85rem;
-        }
-
-        .selected-player-display.has-player {
-            background: var(--success);
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
-        }
-
-        .selected-player-display .player-num {
-            background: rgba(255,255,255,0.2);
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-weight: 700;
-        }
-
-        .selected-player-display .player-name {
-            font-size: 1.1rem;
-        }
-
-        /* Değeri olan stat butonu */
-        .stat-btn.has-value {
-            background: rgba(99, 102, 241, 0.15);
-            border-color: var(--accent-primary);
-        }
-
-        .stat-btn.has-value .value {
-            font-size: 1.4rem;
-        }
-
-        /* Stat Help Text */
-        .stat-help-text {
-            display: flex;
-            gap: 20px;
-            justify-content: center;
-            padding: 8px 16px;
-            background: var(--bg-secondary);
-            border-radius: 8px;
-            margin: 0 16px 12px 16px;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-
-        .stat-help-text span {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        /* Stat Category Sections */
-        .stat-category {
-            margin-bottom: 20px;
-        }
-
-        .stat-category-header {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 10px 16px;
-            background: var(--bg-secondary);
-            border-radius: 10px;
-            margin-bottom: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-            text-align: center;
-        }
-
-        .stat-category-header:hover {
-            background: var(--bg-input);
-        }
-
-        .stat-category-header h4 {
-            font-size: 0.85rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            margin-bottom: 4px;
-        }
-
-        .stat-category-count {
-            padding: 2px 14px;
-            border-radius: 12px;
-            font-weight: 700;
-            font-size: 1.2rem;
-        }
-
-        .stat-category.positive .stat-category-header {
-            border-top: 3px solid var(--success);
-        }
-
-        .stat-category.positive .stat-category-count {
-            background: var(--success);
-            color: white;
-        }
-
-        .stat-category.negative .stat-category-header {
-            border-top: 3px solid var(--danger);
-        }
-
-        .stat-category.negative .stat-category-count {
-            background: var(--danger);
-            color: white;
-        }
-
-        .stat-category.other .stat-category-header {
-            border-top: 3px solid var(--accent-primary);
-        }
-
-        .stat-category.other .stat-category-count {
-            background: var(--accent-primary);
-            color: white;
-        }
-
-        /* Topla Buluşma Button */
-        .tb-button-section {
-            margin-bottom: 20px;
-        }
-
-        .tb-main-button {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-            padding: 16px 20px;
-            background: var(--bg-card);
-            border: 2px solid var(--border-color);
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .tb-main-button:hover {
-            border-color: var(--accent-primary);
-        }
-
-        .tb-main-button .tb-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .tb-main-button .tb-icon {
-            font-size: 1.5rem;
-        }
-
-        .tb-main-button .tb-label {
-            font-weight: 600;
-            font-size: 1rem;
-            color: var(--text-primary);
-        }
-
-        .tb-main-button .tb-value {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--accent-primary);
-            min-width: 60px;
-            text-align: center;
-        }
-
-        .tb-main-button .tb-status {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .tb-main-button .tb-status-icon {
-            font-size: 1.5rem;
-        }
-
-        .tb-main-button.matched {
-            border-color: var(--success);
-            background: rgba(16, 185, 129, 0.1);
-        }
-
-        .tb-main-button.matched .tb-value {
-            color: var(--success);
-        }
-
-        .tb-main-button.warning {
-            border-color: var(--warning);
-            background: rgba(245, 158, 11, 0.1);
-            animation: pulse-warning 2s infinite;
-        }
-
-        .tb-main-button.warning .tb-value {
-            color: var(--warning);
-        }
-
-        @keyframes pulse-warning {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
-            50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
-        }
-
-        .tb-comparison {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: 8px;
-            padding: 8px 12px;
-            background: var(--bg-secondary);
-            border-radius: 8px;
-            font-size: 0.85rem;
-        }
-
-        .tb-comparison .formula {
-            color: var(--text-muted);
-        }
-
-        .tb-comparison .result {
-            font-weight: 600;
-        }
-
-        .tb-comparison .result.ok {
-            color: var(--success);
-        }
-
-        .tb-comparison .result.diff {
-            color: var(--warning);
-        }
-
-        /* Log Panel */
-        .log-panel {
-            position: fixed;
-            right: 0;
-            top: 60px;
-            width: 300px;
-            height: calc(100vh - 60px);
-            background: var(--bg-secondary);
-            border-left: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-            transform: translateX(100%);
-            transition: transform 0.3s;
-            z-index: 50;
-        }
-
-        .log-panel.open {
-            transform: translateX(0);
-        }
-
-        .log-toggle {
-            position: fixed;
-            right: 20px;
-            bottom: 20px;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: var(--accent-gradient);
-            color: white;
-            border: none;
-            font-size: 20px;
-            cursor: pointer;
-            box-shadow: var(--shadow-lg);
-            z-index: 51;
-        }
-
-        .log-panel-header {
-            padding: 16px;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .log-list {
-            flex: 1;
-            overflow-y: auto;
-            padding: 12px;
-        }
-
-        .log-item {
-            padding: 10px 12px;
-            background: var(--bg-card);
-            border-radius: 8px;
-            margin-bottom: 8px;
-            font-size: 0.85rem;
-        }
-
-        .log-item .time {
-            font-weight: 600;
-            color: var(--accent-primary);
-        }
-
-        .log-item .player {
-            font-weight: 500;
-        }
-
-        .log-item .stat {
-            color: var(--text-muted);
-        }
-
-        /* TB Entry */
-        .tb-section {
-            margin-top: 20px;
-            padding: 16px;
-            background: var(--bg-card);
-            border-radius: 12px;
-        }
-
-        .tb-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-            gap: 12px;
             margin-top: 12px;
-        }
-
-        .tb-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 14px;
-            background: var(--bg-secondary);
-            border-radius: 8px;
-        }
-
-        .tb-item input {
-            width: 60px;
-            text-align: center;
-            padding: 6px;
-        }
-
-        .tb-stats {
-            display: flex;
-            gap: 8px;
-            font-size: 0.75rem;
-        }
-
-        .tb-stats .hesap {
-            color: var(--text-muted);
-        }
-
-        .tb-stats .fark {
-            font-weight: 600;
-        }
-
-        .tb-stats .fark.ok {
-            color: var(--success);
-        }
-
-        .tb-stats .fark.warn {
-            color: var(--warning);
-        }
-
-        /* Quick Import Section */
-        .quick-import {
-            background: var(--bg-card);
-            border: 2px dashed var(--border-color);
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 20px;
-            transition: all 0.2s;
-        }
-
-        .quick-import:focus-within {
-            border-color: var(--accent-primary);
-            background: rgba(99, 102, 241, 0.05);
-        }
-
-        .quick-import-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-
-        .quick-import-header h3 {
-            font-size: 0.95rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .quick-import textarea {
-            width: 100%;
-            min-height: 180px;
-            padding: 14px;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            background: var(--bg-input);
-            color: var(--text-primary);
-            font-family: inherit;
             font-size: 0.9rem;
-            resize: vertical;
-            line-height: 1.5;
-        }
-
-        .quick-import textarea::placeholder {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-        }
-
-        .quick-import textarea:focus {
-            outline: none;
-            border-color: var(--accent-primary);
-        }
-
-        .quick-import-actions {
-            display: flex;
-            gap: 12px;
-            margin-top: 12px;
-        }
-
-        .parsed-preview {
-            margin-top: 16px;
-            padding: 16px;
-            background: var(--bg-secondary);
-            border-radius: 10px;
-            display: none;
-        }
-
-        .parsed-preview.active {
-            display: block;
-        }
-
-        .parsed-preview h4 {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 12px;
-        }
-
-        .parsed-info {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-
-        .parsed-info-item {
-            background: var(--bg-card);
-            padding: 10px 14px;
-            border-radius: 8px;
-        }
-
-        .parsed-info-item .label {
-            font-size: 0.7rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-        }
-
-        .parsed-info-item .value {
-            font-weight: 600;
-            margin-top: 2px;
-        }
-
-        .parsed-players {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .parsed-player-chip {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            background: var(--success-bg);
-            border: 1px solid var(--success);
-            border-radius: 20px;
-            font-size: 0.8rem;
-        }
-
-        .parsed-player-chip.not-found {
-            background: var(--danger-bg);
-            border-color: var(--danger);
-        }
-
-        .parsed-player-chip .num {
-            font-weight: 600;
-        }
-
-        /* İlk 11 Seçimi */
-        .starting-eleven-section {
-            margin-top: 20px;
-            padding: 20px;
-            background: var(--bg-card);
-            border-radius: 12px;
-            display: none;
-        }
-
-        .starting-eleven-section.active {
-            display: block;
-        }
-
-        .starting-eleven-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-        }
-
-        .starting-eleven-header h3 {
-            font-size: 1rem;
-            font-weight: 600;
-        }
-
-        .starting-count {
-            padding: 6px 14px;
-            background: var(--bg-secondary);
-            border-radius: 20px;
-            font-weight: 600;
-        }
-
-        .starting-count.complete {
-            background: var(--success);
-            color: white;
-        }
-
-        .starting-players-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-            gap: 10px;
-        }
-
-        .starting-player-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 16px;
-            background: var(--bg-secondary);
-            border: 2px solid transparent;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .starting-player-item:hover {
-            border-color: var(--accent-primary);
-        }
-
-        .starting-player-item.selected {
-            border-color: var(--success);
-            background: var(--success-bg);
-        }
-
-        .starting-player-item .player-num {
-            width: 32px;
-            height: 32px;
-            background: var(--bg-input);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 0.9rem;
-        }
-
-        .starting-player-item.selected .player-num {
-            background: var(--success);
-            color: white;
-        }
-
-        .starting-player-item .player-info {
-            flex: 1;
-        }
-
-        .starting-player-item .player-name {
-            font-weight: 500;
-            font-size: 0.9rem;
-        }
-
-        .starting-player-item .player-pos {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-        }
-
-        /* Oyuncu Değişikliği */
-        .substitution-section {
-            background: var(--bg-card);
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 20px;
-        }
-
-        .substitution-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-
-        .substitution-btn {
-            padding: 10px 20px;
-            background: var(--warning);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .substitution-btn:hover {
-            opacity: 0.9;
-            transform: translateY(-1px);
-        }
-
-        /* Değişiklik Modal */
-        .substitution-modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.7);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .substitution-modal.active {
-            display: flex;
-        }
-
-        .substitution-modal-content {
-            background: var(--bg-secondary);
-            border-radius: 16px;
-            padding: 24px;
-            width: 90%;
-            max-width: 500px;
-            max-height: 80vh;
-            overflow-y: auto;
-        }
-
-        .substitution-modal h3 {
-            margin-bottom: 20px;
-            font-size: 1.1rem;
-        }
-
-        .sub-section {
-            margin-bottom: 20px;
-        }
-
-        .sub-section-title {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 10px;
-            text-transform: uppercase;
-        }
-
-        .sub-player-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            max-height: 200px;
-            overflow-y: auto;
-        }
-
-        .sub-player-option {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 16px;
-            background: var(--bg-card);
-            border: 2px solid transparent;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .sub-player-option:hover {
-            border-color: var(--accent-primary);
-        }
-
-        .sub-player-option.selected {
-            border-color: var(--success);
-            background: var(--success-bg);
-        }
-
-        .sub-player-option.out-selected {
-            border-color: var(--danger);
-            background: var(--danger-bg);
-        }
-
-        .sub-player-option .num {
-            font-weight: 700;
-            width: 28px;
-        }
-
-        .sub-minute-input {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-top: 16px;
-            padding-top: 16px;
-            border-top: 1px solid var(--border-color);
-        }
-
-        .sub-minute-input label {
-            font-weight: 500;
-        }
-
-        .sub-minute-input input {
-            width: 80px;
-            padding: 10px;
-            text-align: center;
-            font-size: 1.1rem;
-            font-weight: 600;
-        }
-
-        .sub-modal-actions {
-            display: flex;
-            gap: 12px;
-            margin-top: 20px;
-        }
-
-        .sub-modal-actions button {
-            flex: 1;
-        }
-
-        /* Oyun Süreleri Paneli */
-        .playing-time-panel {
-            background: var(--bg-card);
-            border-radius: 12px;
-            padding: 16px;
-            margin-top: 20px;
-        }
-
-        .playing-time-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-        }
-
-        .playing-time-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 10px;
-        }
-
-        .playing-time-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 14px;
-            background: var(--bg-secondary);
-            border-radius: 8px;
-        }
-
-        .playing-time-item .player-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .playing-time-item .player-info .num {
-            font-weight: 700;
-            color: var(--text-muted);
-        }
-
-        .playing-time-item .time-badge {
-            padding: 4px 10px;
-            background: var(--accent-primary);
-            color: white;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 0.85rem;
-        }
-
-        .playing-time-item.on-bench .time-badge {
-            background: var(--text-muted);
-        }
-
-        .playing-time-item.on-field {
-            border-left: 3px solid var(--success);
-        }
-
-        /* Substitution Log */
-        .substitution-log {
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px solid var(--border-color);
-        }
-
-        .substitution-log-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 12px;
-            background: var(--bg-secondary);
-            border-radius: 8px;
-            margin-bottom: 8px;
-            font-size: 0.85rem;
-        }
-
-        .substitution-log-item .minute {
-            font-weight: 700;
-            color: var(--warning);
-        }
-
-        .substitution-log-item .out {
-            color: var(--danger);
-        }
-
-        .substitution-log-item .in {
-            color: var(--success);
-        }
-
-        /* Tabs for input method */
-        .input-method-tabs {
-            display: flex;
-            gap: 4px;
-            margin-bottom: 20px;
-            padding: 4px;
-            background: var(--bg-card);
-            border-radius: 10px;
-            width: fit-content;
-        }
-
-        .input-method-tab {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 8px;
-            background: transparent;
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .input-method-tab:hover {
-            color: var(--text-primary);
-        }
-
-        .input-method-tab.active {
-            background: var(--accent-gradient);
-            color: white;
-        }
-
-        .input-method-content {
-            display: none;
-        }
-
-        .input-method-content.active {
-            display: block;
-        }
-
-        /* ========================================
-           MOBİL OPTİMİZASYONLARI
-           ======================================== */
-
-        /* Büyük Sesli Giriş Butonu */
-        .mobile-voice-section {
-            display: none;
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            padding: 16px;
-            background: var(--bg-secondary);
-            border-top: 1px solid var(--border-color);
-            z-index: 100;
-            box-shadow: 0 -4px 20px rgba(0,0,0,0.3);
-        }
-
-        .mobile-voice-btn {
-            width: 100%;
-            padding: 20px;
-            border-radius: 16px;
-            border: none;
-            background: var(--accent-gradient);
-            color: white;
-            font-size: 1.2rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            transition: all 0.2s;
-        }
-
-        .mobile-voice-btn.listening {
-            background: var(--danger);
-            animation: pulse-recording 1.5s infinite;
-        }
-
-        .mobile-voice-btn .mic-icon {
-            font-size: 1.8rem;
-        }
-
-        @keyframes pulse-recording {
-            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-            50% { transform: scale(1.02); box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
-        }
-
-        .mobile-voice-status {
-            text-align: center;
-            margin-top: 10px;
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            min-height: 24px;
-        }
-
-        .mobile-voice-status.success {
-            color: var(--success);
-            font-weight: 600;
-        }
-
-        .mobile-voice-status.error {
-            color: var(--danger);
-        }
-
-        /* Mobil için seçili oyuncu - sabit üstte */
-        .mobile-selected-player {
-            display: none;
-            position: fixed;
-            top: 60px;
-            left: 0;
-            right: 0;
-            padding: 12px 16px;
-            background: var(--bg-card);
-            border-bottom: 1px solid var(--border-color);
-            z-index: 99;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-        }
-
-        .mobile-selected-player .player-info {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .mobile-selected-player .player-badge {
-            padding: 8px 16px;
-            background: var(--success);
-            border-radius: 20px;
-            color: white;
-            font-weight: 600;
-            font-size: 1rem;
-        }
-
-        .mobile-selected-player .no-player {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
-        .mobile-selected-player .quick-stats {
-            display: flex;
-            justify-content: center;
-            gap: 16px;
-            margin-top: 8px;
-            font-size: 0.8rem;
-        }
-
-        .mobile-selected-player .quick-stat {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .mobile-selected-player .quick-stat.positive {
-            color: var(--success);
-        }
-
-        .mobile-selected-player .quick-stat.negative {
-            color: var(--danger);
-        }
-
-        /* Mobil ekranlarda göster */
-        @media (max-width: 768px) {
-            .mobile-voice-section {
-                display: block;
-            }
-
-            .mobile-selected-player {
-                display: block;
-            }
-
-            /* Masaüstü voice input gizle */
-            .card .voice-input-container {
-                display: none;
-            }
-
-            .card .voice-hints {
-                display: none;
-            }
-
-            /* Alt padding ekle (sabit buton için) */
-            .stats-entry {
-                padding-bottom: 180px;
-            }
-
-            /* Üst padding ekle (sabit oyuncu bar için) */
-            .stats-entry.active {
-                padding-top: 100px;
-            }
-
-            /* Oyuncu chipleri daha büyük */
-            .player-chip {
-                padding: 10px 16px;
-                font-size: 0.95rem;
-            }
-
-            /* Stat butonları daha büyük */
-            .stat-btn {
-                padding: 16px 12px;
-                font-size: 0.9rem;
-                min-height: 70px;
-            }
-
-            .stat-btn .value {
-                font-size: 1.4rem;
-            }
-
-            /* Stats grid 2 sütun */
-            .stats-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 10px;
-            }
-
-            /* TB butonu daha büyük */
-            .tb-main-button {
-                padding: 20px;
-            }
-
-            .tb-main-button .tb-value {
-                font-size: 2.5rem;
-            }
-
-            /* Kategori başlıkları */
-            .stat-category-header {
-                padding: 14px;
-            }
-
-            .stat-category-count {
-                font-size: 1.4rem;
-                padding: 4px 18px;
-            }
-
-            /* Log toggle daha büyük */
-            .log-toggle {
-                width: 60px;
-                height: 60px;
-                font-size: 24px;
-                bottom: 190px;
-            }
-
-            /* Navbar kompakt */
-            .nav-links {
-                display: none;
-            }
-
-            .logo-text {
-                font-size: 1rem;
-            }
-
-            /* Match header bar kompakt */
-            .match-header-bar {
-                flex-direction: column;
-                gap: 12px;
-                padding: 12px;
-            }
-
-            .match-info-display {
-                flex-wrap: wrap;
-                justify-content: center;
-                gap: 10px;
-            }
-
-            /* Oyuncu bar section */
-            .players-bar-section {
-                padding: 12px;
-            }
-
-            .players-bar-title {
-                font-size: 0.8rem;
-            }
-
-            /* Değişiklik butonu */
-            .substitution-btn {
-                padding: 12px 16px;
-                font-size: 0.9rem;
-            }
-        }
-
-        /* Çok küçük ekranlar */
-        @media (max-width: 400px) {
-            .stats-grid {
-                grid-template-columns: 1fr 1fr;
-                gap: 6px;
-            }
-
-            .stat-btn {
-                padding: 12px 8px;
-                font-size: 0.75rem;
-            }
-
-            .stat-btn .value {
-                font-size: 1.2rem;
-            }
-
-            .player-chip {
-                padding: 8px 12px;
-                font-size: 0.85rem;
-            }
-        }
-
-        /* Sürekli dinleme göstergesi */
-        .continuous-listening-indicator {
-            display: none;
-            position: fixed;
-            top: 70px;
-            right: 16px;
-            padding: 8px 16px;
-            background: var(--danger);
-            color: white;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            z-index: 101;
-            animation: pulse-recording 1.5s infinite;
-        }
-
-        .continuous-listening-indicator.active {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            color: #6b6b80;
         }
     </style>
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="navbar-content">
-            <a href="index.html" class="logo">
-                <div class="logo-icon">⚽</div>
-                <span class="logo-text">Futbol İstatistik</span>
-            </a>
-            <div class="nav-links">
-                <a href="anasayfa.html" class="nav-link">Ana Sayfa</a>
-                <a href="index.html" class="nav-link active">Detaylı Giriş</a>
-                <a href="maclar.html" class="nav-link">Maçlar</a>
-                <a href="oyuncular.html" class="nav-link">Oyuncular</a>
-                <a href="kadro.html" class="nav-link">Kadro</a>
-            </div>
-            <div class="nav-actions">
-                <button class="theme-toggle">🌙</button>
-            </div>
-        </div>
-    </nav>
-
     <div class="container">
-        <!-- Maç Kurulum Bölümü -->
-        <div id="matchSetupSection">
-            <!-- Giriş Yöntemi Seçimi -->
-            <div class="input-method-tabs">
-                <button class="input-method-tab active" onclick="switchInputMethod('quick')">📋 Hızlı Giriş</button>
-                <button class="input-method-tab" onclick="switchInputMethod('manual')">👆 Manuel Seçim</button>
+        <!-- Header -->
+        <div class="header">
+            <h1>⚽ Sesli Maç Girişi</h1>
+            <div class="status" id="connectionStatus">Bağlanıyor...</div>
+        </div>
+
+        <!-- View: Match List -->
+        <div class="view active" id="matchListView">
+            <div class="match-list" id="matchList">
+                <!-- Matches will be loaded here -->
             </div>
 
-            <!-- Hızlı Giriş (Yapıştır) -->
-            <div id="quickInputMethod" class="input-method-content active">
-                <div class="quick-import">
-                    <div class="quick-import-header">
-                        <h3>📋 Maç Bilgisi Yapıştır</h3>
-                        <button class="btn btn-sm btn-secondary" onclick="clearQuickImport()">Temizle</button>
-                    </div>
-                    <textarea id="quickImportText" placeholder="Maç bilgisini buraya yapıştırın...
-
-Örnek format:
-⚽ 4 Şubat Çarşamba
-⏰ 21:00 vs Dikilitaş Galaxy
-
-1- Yalçın
-2- Çağlar
-3- Batuhan
-..."></textarea>
-                    <div class="quick-import-actions">
-                        <button class="btn btn-primary" onclick="parseQuickImport()">🔍 Analiz Et</button>
-                    </div>
-
-                    <!-- Parse Önizleme -->
-                    <div class="parsed-preview" id="parsedPreview">
-                        <h4>✅ Analiz Sonucu</h4>
-                        <div class="parsed-info">
-                            <div class="parsed-info-item">
-                                <div class="label">Tarih</div>
-                                <div class="value" id="parsedDate">-</div>
-                            </div>
-                            <div class="parsed-info-item">
-                                <div class="label">Saat</div>
-                                <div class="value" id="parsedTime">-</div>
-                            </div>
-                            <div class="parsed-info-item">
-                                <div class="label">Rakip</div>
-                                <div class="value" id="parsedOpponent">-</div>
-                            </div>
-                        </div>
-                        <h4 style="margin-top: 12px;">👥 Oyuncular (<span id="parsedPlayerCount">0</span>)</h4>
-                        <div class="parsed-players" id="parsedPlayers"></div>
-                        <button class="btn btn-primary mt-2" id="proceedToStartingEleven" onclick="proceedToStartingEleven()" style="width: 100%;">
-                            ➡️ İlk 11 Seçimine Geç
-                        </button>
-                    </div>
-
-                    <!-- İlk 11 Seçimi -->
-                    <div class="starting-eleven-section" id="startingElevenSection">
-                        <div class="starting-eleven-header">
-                            <h3>⚽ İlk 11'i Seçin</h3>
-                            <span class="starting-count" id="startingCount">0 / 11</span>
-                        </div>
-                        <div class="starting-players-grid" id="startingPlayersGrid">
-                            <!-- Oyuncular buraya gelecek -->
-                        </div>
-                        <button class="btn btn-success mt-2" id="confirmStartingEleven" onclick="confirmStartingEleven()" style="width: 100%;" disabled>
-                            ✅ Onayla ve Maça Başla
-                        </button>
-                    </div>
-                </div>
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="icon">⚽</div>
+                <p>Henüz maç yok.<br>Yeni bir maç oluşturun.</p>
             </div>
 
-            <!-- Manuel Giriş -->
-            <div id="manualInputMethod" class="input-method-content">
-                <div class="card mb-2">
-                    <div class="card-header">
-                        <h2>📋 Maç Bilgileri</h2>
-                    </div>
-                    <div class="card-body">
-                        <div class="grid grid-3 mb-2">
-                            <div class="form-group">
-                                <label>Tarih</label>
-                                <input type="date" id="matchDate">
-                            </div>
-                            <div class="form-group">
-                                <label>Rakip Takım</label>
-                                <input type="text" id="opponent" placeholder="Rakip takım adı">
-                            </div>
-                            <div class="form-group">
-                                <label>Skor (örn: 3-1)</label>
-                                <input type="text" id="score" placeholder="3-1">
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <button class="btn btn-primary" onclick="showNewMatchForm()">+ Yeni Maç</button>
+        </div>
 
-                <div class="match-setup">
-                    <div class="card">
-                        <div class="card-header">
-                            <h2>👥 Kadrodan Oyuncu Seç</h2>
-                            <div class="selected-count" id="selectedCount">
-                                <span class="count">0</span>
-                                <span>/ 11 oyuncu seçildi</span>
-                            </div>
-                        </div>
-                        <div class="card-body">
-                            <div class="player-selection-grid" id="rosterGrid">
-                                <!-- Oyuncular buraya gelecek -->
-                            </div>
-                        </div>
-                    </div>
+        <!-- View: New Match Form -->
+        <div class="view" id="newMatchView">
+            <div class="form-group">
+                <label>Rakip Takım</label>
+                <input type="text" id="opponentInput" placeholder="Örn: Galatasaray">
+            </div>
 
-                    <div class="card">
-                        <div class="card-header">
-                            <h2>✅ Seçilen Oyuncular</h2>
-                        </div>
-                        <div class="card-body">
-                            <div class="player-list" id="selectedPlayersList">
-                                <p class="text-muted text-center">Henüz oyuncu seçilmedi</p>
-                            </div>
-                            <button class="btn btn-primary mt-2" id="startMatchBtn" style="width: 100%;" disabled>
-                                🎮 Maça Başla
-                            </button>
-                        </div>
-                    </div>
+            <div class="form-group">
+                <label>Tarih</label>
+                <input type="date" id="dateInput">
+            </div>
+
+            <div class="form-group">
+                <label>Saat</label>
+                <input type="time" id="timeInput">
+            </div>
+
+            <div class="form-group">
+                <label>Kadro (11 kişi seçin)</label>
+                <div class="player-chips" id="playerChips">
+                    <!-- Players will be loaded here -->
                 </div>
+                <div class="selected-count" id="selectedCount">0 / 11 seçildi</div>
+            </div>
+
+            <div class="save-actions">
+                <button class="btn btn-secondary" onclick="showMatchList()">İptal</button>
+                <button class="btn btn-primary" onclick="createMatch()">Maçı Başlat</button>
             </div>
         </div>
 
-        <!-- İstatistik Giriş Bölümü -->
-        <div id="statsEntrySection" class="stats-entry">
-            <div class="match-header-bar">
-                <div class="match-info-display">
-                    <span class="date" id="displayDate">-</span>
-                    <span class="opponent" id="displayOpponent">vs Rakip</span>
-                    <span class="score" id="displayScore">0-0</span>
-                </div>
-                <div class="minute-display-inline">
-                    <span class="minute-value-lg" id="minuteValue">0'</span>
-                    <div class="minute-controls">
-                        <button class="minute-btn" onclick="changeMinute(-1)">-</button>
-                        <button class="minute-btn" onclick="changeMinute(1)">+</button>
-                        <button class="minute-btn" onclick="changeMinute(5)">+5</button>
-                    </div>
-                </div>
-                <div style="display: flex; gap: 8px;">
-                    <button class="substitution-btn" onclick="openSubstitutionModal()">🔄 Değişiklik</button>
-                    <button class="btn btn-danger btn-sm" onclick="endMatch()">Maçı Bitir</button>
-                </div>
+        <!-- View: Match Entry (Voice Input) -->
+        <div class="view" id="matchEntryView">
+            <div class="match-header">
+                <button class="back-btn" onclick="showMatchList()">←</button>
+                <span class="title" id="matchTitle">vs Rakip</span>
+                <span class="minute" id="matchMinute">0'</span>
             </div>
 
-            <!-- Oyuncu Değişikliği Paneli -->
-            <div class="substitution-section">
-                <div class="substitution-header">
-                    <h3>📋 Sahada: <span id="onFieldCount">11</span> | Yedek: <span id="onBenchCount">0</span></h3>
-                </div>
-                <div class="substitution-log" id="substitutionLog">
-                    <!-- Değişiklik logları buraya gelecek -->
-                </div>
+            <div class="mic-section">
+                <button class="mic-btn" id="micBtn"
+                    ontouchstart="startRecording()" ontouchend="stopRecording()"
+                    onmousedown="startRecording()" onmouseup="stopRecording()">
+                    🎤
+                </button>
+                <p class="mic-hint" id="micHint">Basılı tutarak konuşun</p>
             </div>
 
-            <!-- Sesli Giriş -->
-            <div class="card mb-2">
-                <div class="card-body">
-                    <div class="voice-input-container">
-                        <input type="text" class="voice-input" id="voiceInput"
-                               placeholder="'Emre gol' veya 'dakika 34 Onur çıktı Ulaş girdi'">
-                        <button class="voice-btn" id="voiceBtn" onclick="toggleVoiceInput()">🎤</button>
-                    </div>
-                    <div class="voice-hints" style="margin-top: 8px; font-size: 0.75rem; color: var(--text-muted); line-height: 1.6;">
-                        <div>📊 <strong>İstatistik:</strong> "Emre gol", "Murat pas artı", "Yalçın top kesme"</div>
-                        <div>🔄 <strong>Değişiklik:</strong> "Dakika 34 Onur çıktı Ulaş girdi" veya "Onur yerine Ulaş"</div>
-                    </div>
+            <div class="command-list">
+                <div class="command-list-header">
+                    <span>Komutlar</span>
+                    <span class="count" id="commandCount">0</span>
                 </div>
-            </div>
-
-            <!-- Aktif Oyuncular -->
-            <div class="players-bar-section">
-                <div class="players-bar-header">
-                    <span class="players-bar-title">👥 Sahada - İstatistik için oyuncu seçin:</span>
-                </div>
-                <div class="active-players-bar" id="activePlayersBar">
-                    <!-- Oyuncu chipleri buraya gelecek -->
-                </div>
-            </div>
-
-            <!-- İstatistik Butonları -->
-            <div class="card">
-                <div class="card-header">
-                    <h2>📊 İstatistik Ekle</h2>
-                    <div class="selected-player-display" id="selectedPlayerDisplay">
-                        <span class="no-player">👆 Yukarıdan oyuncu seçin</span>
-                    </div>
-                </div>
-                <div class="stat-help-text">
-                    <span>🖱️ Sol tık: +1</span>
-                    <span>🖱️ Sağ tık: -1</span>
-                </div>
-                <div class="card-body">
-                    <!-- Topla Buluşma Butonu -->
-                    <div class="tb-button-section" id="tbButtonSection">
-                        <button class="tb-main-button" id="tbMainButton"
-                                onclick="addTB()"
-                                oncontextmenu="removeTB(); return false;">
-                            <div class="tb-left">
-                                <span class="tb-icon">⚽</span>
-                                <span class="tb-label">Topla Buluşma (TB)</span>
-                            </div>
-                            <div class="tb-status">
-                                <span class="tb-value" id="tbValue">0</span>
-                                <span class="tb-status-icon" id="tbStatusIcon">⏳</span>
-                            </div>
-                        </button>
-                        <div class="tb-comparison" id="tbComparison">
-                            <span class="formula">TB (<span id="tbCount">0</span>) = Olumlu (<span id="positiveCount">0</span>) + Olumsuz (<span id="negativeCount">0</span>)</span>
-                            <span class="result" id="tbResult">Fark: 0</span>
-                        </div>
-                    </div>
-
-                    <!-- Olumlu Top Kullanımı -->
-                    <div class="stat-category positive" id="positiveCategory">
-                        <div class="stat-category-header">
-                            <h4>✅ Olumlu Top Kullanımı</h4>
-                            <span class="stat-category-count" id="positiveCategoryCount">0</span>
-                        </div>
-                        <div class="stats-grid" id="positiveStatsGrid">
-                            <!-- Olumlu stat butonları -->
-                        </div>
-                    </div>
-
-                    <!-- Olumsuz Top Kullanımı -->
-                    <div class="stat-category negative" id="negativeCategory">
-                        <div class="stat-category-header">
-                            <h4>❌ Olumsuz Top Kullanımı</h4>
-                            <span class="stat-category-count" id="negativeCategoryCount">0</span>
-                        </div>
-                        <div class="stats-grid" id="negativeStatsGrid">
-                            <!-- Olumsuz stat butonları -->
-                        </div>
-                    </div>
-
-                    <!-- Diğer İstatistikler -->
-                    <div class="stat-category other" id="otherCategory">
-                        <div class="stat-category-header">
-                            <h4>📋 Diğer İstatistikler</h4>
-                            <span class="stat-category-count" id="otherCategoryCount">0</span>
-                        </div>
-                        <div class="stats-grid" id="otherStatsGrid">
-                            <!-- Diğer stat butonları -->
-                        </div>
+                <div class="commands" id="commands">
+                    <div class="empty-state" style="padding: 30px;">
+                        <p>Henüz komut yok.<br>"Emre gol" veya "Ali pas artı" deyin.</p>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Oyuncu Değişikliği Modal -->
-    <div class="substitution-modal" id="substitutionModal">
-        <div class="substitution-modal-content">
-            <h3>🔄 Oyuncu Değişikliği</h3>
+    <!-- Bottom Sheet for Edit -->
+    <div class="bottom-sheet-overlay" id="editSheet" onclick="closeEditSheet(event)">
+        <div class="bottom-sheet" onclick="event.stopPropagation()">
+            <div class="bottom-sheet-handle"></div>
+            <div class="bottom-sheet-content">
+                <h3>Komutu Düzenle</h3>
 
-            <div class="sub-section">
-                <div class="sub-section-title">⬇️ Çıkacak Oyuncu (Sahada)</div>
-                <div class="sub-player-list" id="playersOnField">
-                    <!-- Sahada olan oyuncular -->
+                <div class="edit-section">
+                    <div class="edit-label">Oyuncu</div>
+                    <div class="edit-grid" id="editPlayers">
+                        <!-- Players will be loaded -->
+                    </div>
+                </div>
+
+                <div class="edit-section">
+                    <div class="edit-label">İstatistik</div>
+                    <div class="edit-grid" id="editStats">
+                        <!-- Stats will be loaded -->
+                    </div>
+                </div>
+
+                <div class="save-actions">
+                    <button class="btn btn-danger" onclick="deleteCommand()">Sil</button>
+                    <button class="btn btn-primary" onclick="saveCommand()">Kaydet</button>
                 </div>
             </div>
-
-            <div class="sub-section">
-                <div class="sub-section-title">⬆️ Girecek Oyuncu (Yedek)</div>
-                <div class="sub-player-list" id="playersOnBench">
-                    <!-- Yedekteki oyuncular -->
-                </div>
-            </div>
-
-            <div class="sub-minute-input">
-                <label>Dakika:</label>
-                <input type="number" id="subMinuteInput" min="0" max="120" value="0">
-            </div>
-
-            <div class="sub-modal-actions">
-                <button class="btn btn-secondary" onclick="closeSubstitutionModal()">İptal</button>
-                <button class="btn btn-success" id="confirmSubBtn" onclick="confirmSubstitution()" disabled>Onayla</button>
-            </div>
         </div>
     </div>
 
-    <!-- Log Panel -->
-    <div class="log-panel" id="logPanel">
-        <div class="log-panel-header">
-            <h3>📝 İşlem Geçmişi</h3>
-            <button class="btn btn-sm btn-secondary" onclick="toggleLogPanel()">✕</button>
-        </div>
-        <div class="log-list" id="logList">
-            <!-- Loglar buraya gelecek -->
-        </div>
-    </div>
-    <button class="log-toggle" onclick="toggleLogPanel()">📝</button>
-
-    <!-- Mobil: Sabit Seçili Oyuncu Bar -->
-    <div class="mobile-selected-player" id="mobileSelectedPlayer">
-        <div class="player-info">
-            <span class="no-player" id="mobileNoPlayer">👆 Oyuncu seçin</span>
-            <span class="player-badge" id="mobilePlayerBadge" style="display: none;"></span>
-        </div>
-        <div class="quick-stats" id="mobileQuickStats">
-            <span class="quick-stat">TB: <strong id="mobileStatTB">0</strong></span>
-            <span class="quick-stat positive">+: <strong id="mobileStatPos">0</strong></span>
-            <span class="quick-stat negative">-: <strong id="mobileStatNeg">0</strong></span>
-        </div>
-    </div>
-
-    <!-- Mobil: Sabit Sesli Giriş Butonu -->
-    <div class="mobile-voice-section" id="mobileVoiceSection">
-        <button class="mobile-voice-btn" id="mobileVoiceBtn" onclick="toggleMobileVoice()">
-            <span class="mic-icon">🎤</span>
-            <span class="btn-text">Sesli Komut Ver</span>
-        </button>
-        <div class="mobile-voice-status" id="mobileVoiceStatus">
-            "Emre gol" veya "Yalçın pas artı" deyin
-        </div>
-    </div>
-
-    <!-- Sürekli dinleme göstergesi -->
-    <div class="continuous-listening-indicator" id="listeningIndicator">
-        🔴 Dinleniyor...
-    </div>
-
-    <script src="js/app.js"></script>
-    <script src="js/supabase.js"></script>
     <script>
-        // ========================================
-        // Sayfa State
-        // ========================================
+        // ==========================================
+        // CONFIG
+        // ==========================================
+        const SUPABASE_URL = 'https://rgcquzbitiuwgngazrjn.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJnY3F1emJpdGl1d2duZ2F6cmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAxNDMzNzksImV4cCI6MjA4NTcxOTM3OX0.fIKRRsS9qNjr8UZ2OosV3yYslTaqNwdo8Fs-moDuZZU';
+
+        // Default players
+        const DEFAULT_PLAYERS = [
+            'Kaan', 'Alkan', 'Ozzy', 'Ulaş', 'Emre', 'Mustafa', 'Necdet',
+            'Emir', 'Onur', 'Yalçın', 'Barış', 'Çağlar', 'Haluk', 'Kemal',
+            'Bahadır', 'Türker', 'Uysal', 'Yusuf'
+        ];
+
+        // Stats with aliases
+        const STATS = [
+            { id: 'gol', name: 'Gol', aliases: ['gol', 'goller'] },
+            { id: 'asist', name: 'Asist', aliases: ['asist', 'assist'] },
+            { id: 'pas_arti', name: 'Pas+', aliases: ['pas artı', 'pas +', 'iyi pas'] },
+            { id: 'pas_eksi', name: 'Pas-', aliases: ['pas eksi', 'pas -', 'kötü pas'] },
+            { id: 'sut_arti', name: 'Şut+', aliases: ['şut artı', 'şut +', 'iyi şut'] },
+            { id: 'sut_eksi', name: 'Şut-', aliases: ['şut eksi', 'şut -', 'kötü şut'] },
+            { id: 'top_kapma', name: 'Top Kapma', aliases: ['top kapma', 'top çalma', 'kaptı'] },
+            { id: 'top_kaybi', name: 'Top Kaybı', aliases: ['top kaybı', 'kaybetti', 'topu kaybetti'] },
+            { id: 'faul', name: 'Faul', aliases: ['faul', 'faul yaptı'] },
+            { id: 'sari_kart', name: 'Sarı Kart', aliases: ['sarı kart', 'sarı'] },
+            { id: 'kirmizi_kart', name: 'Kırmızı Kart', aliases: ['kırmızı kart', 'kırmızı'] }
+        ];
+
+        // ==========================================
+        // STATE
+        // ==========================================
+        let db = null;
+        let isOnline = false;
         let currentMatch = null;
+        let commands = [];
+        let editingIndex = null;
         let selectedPlayers = [];
-        let activePlayer = null;
-        let currentMinute = 0;
+        let recognition = null;
+        let isRecording = false;
 
-        // Yeni: Oyuncu değişikliği state
-        let allMatchPlayers = [];  // Tüm maç oyuncuları (import'tan gelenler)
-        let startingEleven = [];   // İlk 11
-        let playersOnField = [];   // Şu an sahada olanlar
-        let playersOnBench = [];   // Şu an yedekte olanlar
-        let substitutions = [];    // Değişiklik geçmişi
-        let playerMinutes = {};    // Her oyuncunun oynadığı süreler
-
-        // Değişiklik modal state
-        let selectedPlayerOut = null;
-        let selectedPlayerIn = null;
-
-        // Mobil state
-        let isMobileListening = false;
-        let continuousListening = false;
-
-        // ========================================
-        // Sayfa Yüklendiğinde
-        // ========================================
+        // ==========================================
+        // INIT
+        // ==========================================
         document.addEventListener('DOMContentLoaded', async () => {
-            // Supabase bağlantısını başlat
-            if (typeof DB !== 'undefined') {
-                const isOnline = await DB.init();
-                if (isOnline) {
-                    console.log('☁️ Bulut modu aktif');
-                    showNotification('☁️ Bulut bağlantısı kuruldu', 'success');
-                } else {
-                    console.log('💾 Çevrimdışı mod');
-                }
+            // Init Supabase
+            try {
+                db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                isOnline = true;
+                document.getElementById('connectionStatus').textContent = '☁️ Bulut bağlı';
+                document.getElementById('connectionStatus').className = 'status online';
+            } catch (e) {
+                console.error('Supabase error:', e);
+                document.getElementById('connectionStatus').textContent = '💾 Çevrimdışı';
+                document.getElementById('connectionStatus').className = 'status offline';
             }
 
-            // Bugünün tarihini ayarla
-            document.getElementById('matchDate').valueAsDate = new Date();
+            // Init Speech Recognition
+            initSpeechRecognition();
 
-            // Kadroyu yükle
-            renderRosterGrid();
+            // Set today's date
+            document.getElementById('dateInput').value = new Date().toISOString().split('T')[0];
 
-            // Devam eden maç var mı kontrol et
-            const savedMatch = loadFromStorage(STORAGE_KEYS.CURRENT_MATCH);
-            if (savedMatch) {
-                currentMatch = savedMatch;
-                selectedPlayers = savedMatch.players;
-                currentMinute = savedMatch.currentMinute || 0;
+            // Load players for selection
+            loadPlayerChips();
 
-                // Değişiklik state'lerini yükle
-                substitutions = savedMatch.substitutions || [];
-                playerMinutes = savedMatch.playerMinutes || {};
-
-                showStatsEntry();
-            }
-
-            // Speech recognition başlat
-            initSpeechRecognition(handleVoiceCommand, (error) => {
-                console.error('Ses hatası:', error);
-            });
+            // Load matches
+            await loadMatches();
         });
 
-        // ========================================
-        // Giriş Yöntemi Değiştirme
-        // ========================================
-        function switchInputMethod(method) {
-            // Tab butonlarını güncelle
-            document.querySelectorAll('.input-method-tab').forEach(tab => {
-                tab.classList.remove('active');
-            });
-            event.target.classList.add('active');
-
-            // İçerikleri göster/gizle
-            document.getElementById('quickInputMethod').classList.remove('active');
-            document.getElementById('manualInputMethod').classList.remove('active');
-
-            if (method === 'quick') {
-                document.getElementById('quickInputMethod').classList.add('active');
-            } else {
-                document.getElementById('manualInputMethod').classList.add('active');
-            }
-        }
-
-        // ========================================
-        // Hızlı Import (Parse) Fonksiyonları
-        // ========================================
-        let parsedMatchData = null;
-
-        function parseQuickImport() {
-            const text = document.getElementById('quickImportText').value;
-            if (!text.trim()) {
-                showNotification('Lütfen maç bilgisi yapıştırın', 'error');
+        // ==========================================
+        // SPEECH RECOGNITION
+        // ==========================================
+        function initSpeechRecognition() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                document.getElementById('micHint').textContent = 'Tarayıcı desteklemiyor';
                 return;
             }
 
-            const lines = text.split('\n').map(l => l.trim()).filter(l => l);
-            const roster = getRoster();
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SR();
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            recognition.lang = 'tr-TR';
 
-            // Sonuç objesi
-            parsedMatchData = {
-                date: null,
-                time: null,
-                opponent: null,
-                players: []
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    if (event.results[i].isFinal) {
+                        transcript = event.results[i][0].transcript.trim();
+                        processCommand(transcript);
+                    } else {
+                        document.getElementById('micHint').textContent = event.results[i][0].transcript;
+                    }
+                }
             };
 
-            // Türkçe ay isimleri
-            const months = {
-                'ocak': '01', 'şubat': '02', 'mart': '03', 'nisan': '04',
-                'mayıs': '05', 'haziran': '06', 'temmuz': '07', 'ağustos': '08',
-                'eylül': '09', 'ekim': '10', 'kasım': '11', 'aralık': '12'
+            recognition.onerror = (e) => {
+                console.error('Speech error:', e);
+                stopRecordingUI();
             };
 
-            lines.forEach(line => {
-                const lineLower = line.toLowerCase();
-
-                // Tarih parse (⚽ 4 Şubat Çarşamba)
-                if (line.includes('⚽') || lineLower.match(/\d+\s+(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)/i)) {
-                    const dateMatch = line.match(/(\d+)\s+(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)/i);
-                    if (dateMatch) {
-                        const day = dateMatch[1].padStart(2, '0');
-                        const month = months[dateMatch[2].toLowerCase()];
-                        const year = new Date().getFullYear();
-                        parsedMatchData.date = `${year}-${month}-${day}`;
-                    }
-                }
-
-                // Saat ve Rakip parse (⏰ 21:00 vs Dikilitaş Galaxy)
-                if (line.includes('⏰') || line.includes('vs') || line.includes('VS')) {
-                    const timeMatch = line.match(/(\d{1,2}[:.]\d{2})/);
-                    if (timeMatch) {
-                        parsedMatchData.time = timeMatch[1].replace('.', ':');
-                    }
-
-                    const vsMatch = line.match(/vs\s+(.+)/i);
-                    if (vsMatch) {
-                        parsedMatchData.opponent = vsMatch[1].trim();
-                    }
-                }
-
-                // Oyuncu parse (1- Yalçın, 2- Çağlar vb.)
-                const playerMatch = line.match(/^\d+[-–.)\s]+\s*(.+)/);
-                if (playerMatch) {
-                    const playerNameInput = playerMatch[1].trim();
-
-                    // Kadrodan oyuncu bul
-                    const foundPlayer = findPlayerInRoster(playerNameInput, roster);
-
-                    parsedMatchData.players.push({
-                        input: playerNameInput,
-                        found: foundPlayer,
-                        matched: !!foundPlayer
-                    });
-                }
-            });
-
-            // Önizlemeyi göster
-            renderParsedPreview();
+            recognition.onend = () => {
+                stopRecordingUI();
+            };
         }
 
-        // Oyuncu lakapları / kısaltmaları (sadece karışabilecekler)
-        // Oyuncu lakapları / kısaltmaları (sadece karışabilecekler)
-        const PLAYER_ALIASES = {
-            // İki Mert var
-            'mert g': 'Mert Güvenç',
-            'mert f': 'Mert Fırat',
-            // İki Barış var
-            'barış c': 'Barış Çakır',
-            'barış ç': 'Barış Çakır',
-            'barış s': 'Barış Şensoy',
-            'barış ş': 'Barış Şensoy',
-            // İki Emre var
-            'emre a': 'Emre Akgül',
-            'emre b': 'Emre'
-        };
+        function startRecording() {
+            if (!recognition || isRecording) return;
 
-        function findPlayerInRoster(input, roster) {
-            const inputNorm = normalizeText(input);
+            try {
+                recognition.start();
+                isRecording = true;
+                document.getElementById('micBtn').classList.add('recording');
+                document.getElementById('micHint').textContent = 'Dinleniyor...';
+                document.getElementById('micHint').classList.add('recording');
 
-            // Önce alias kontrolü
-            const aliasMatch = PLAYER_ALIASES[inputNorm] || PLAYER_ALIASES[input.toLowerCase()];
-            if (aliasMatch) {
-                const found = roster.find(p => p.name === aliasMatch);
-                if (found) return found;
+                // Haptic feedback
+                if (navigator.vibrate) navigator.vibrate(50);
+            } catch (e) {
+                console.error('Start error:', e);
             }
-
-            // Tam isim eşleşmesi
-            let found = roster.find(p => normalizeText(p.name) === inputNorm);
-            if (found) return found;
-
-            // İsmin herhangi bir parçası ile eşleşme
-            found = roster.find(p => {
-                const nameParts = normalizeText(p.name).split(' ');
-                return nameParts.some(part => part === inputNorm);
-            });
-            if (found) return found;
-
-            // Kısmi eşleşme (başlangıç)
-            found = roster.find(p => {
-                const nameParts = normalizeText(p.name).split(' ');
-                return nameParts.some(part => part.startsWith(inputNorm) || inputNorm.startsWith(part));
-            });
-            if (found) return found;
-
-            // Daha esnek eşleşme - input'un kelimeleri isimde geçiyor mu?
-            const inputParts = inputNorm.split(' ');
-            found = roster.find(p => {
-                const nameNorm = normalizeText(p.name);
-                return inputParts.every(part => nameNorm.includes(part));
-            });
-
-            return found;
         }
 
-        function renderParsedPreview() {
-            const preview = document.getElementById('parsedPreview');
-            preview.classList.add('active');
+        function stopRecording() {
+            if (!recognition || !isRecording) return;
 
-            // Tarih
-            document.getElementById('parsedDate').textContent =
-                parsedMatchData.date ? formatDate(parsedMatchData.date) : 'Belirtilmemiş';
+            try {
+                recognition.stop();
+            } catch (e) {
+                console.error('Stop error:', e);
+            }
+        }
 
-            // Saat
-            document.getElementById('parsedTime').textContent =
-                parsedMatchData.time || 'Belirtilmemiş';
+        function stopRecordingUI() {
+            isRecording = false;
+            document.getElementById('micBtn').classList.remove('recording');
+            document.getElementById('micHint').textContent = 'Basılı tutarak konuşun';
+            document.getElementById('micHint').classList.remove('recording');
+        }
 
-            // Rakip
-            document.getElementById('parsedOpponent').textContent =
-                parsedMatchData.opponent || 'Belirtilmemiş';
+        // ==========================================
+        // COMMAND PROCESSING
+        // ==========================================
+        function processCommand(text) {
+            const normalized = normalizeText(text);
+            const words = normalized.split(/\s+/);
 
-            // Oyuncu sayısı
-            const matchedCount = parsedMatchData.players.filter(p => p.matched).length;
-            document.getElementById('parsedPlayerCount').textContent =
-                `${matchedCount}/${parsedMatchData.players.length}`;
+            // Find player
+            let player = null;
+            let statWords = [];
 
-            // Oyuncular
-            const playersContainer = document.getElementById('parsedPlayers');
-            playersContainer.innerHTML = parsedMatchData.players.map((p, i) => {
-                if (p.matched) {
-                    return `
-                        <div class="parsed-player-chip">
-                            <span class="num">${i + 1}</span>
-                            <span>${p.found.name}</span>
-                        </div>
-                    `;
+            for (const word of words) {
+                const foundPlayer = DEFAULT_PLAYERS.find(p =>
+                    normalizeText(p) === word || normalizeText(p).includes(word)
+                );
+                if (foundPlayer && !player) {
+                    player = foundPlayer;
                 } else {
-                    return `
-                        <div class="parsed-player-chip not-found">
-                            <span class="num">${i + 1}</span>
-                            <span>${p.input} ❌</span>
-                        </div>
-                    `;
+                    statWords.push(word);
                 }
-            }).join('');
-
-            // İlk 11 seçimine geç butonu
-            const proceedBtn = document.getElementById('proceedToStartingEleven');
-            proceedBtn.disabled = matchedCount === 0;
-        }
-
-        // ========================================
-        // İlk 11 Seçimi
-        // ========================================
-        function proceedToStartingEleven() {
-            if (!parsedMatchData) return;
-
-            // Eşleşen oyuncuları kaydet
-            allMatchPlayers = parsedMatchData.players
-                .filter(p => p.matched)
-                .map(p => p.found);
-
-            if (allMatchPlayers.length < 11) {
-                showNotification('En az 11 oyuncu gerekli!', 'error');
-                return;
             }
 
-            // İlk 11 seçim ekranını göster
-            renderStartingElevenSelection();
-            document.getElementById('startingElevenSection').classList.add('active');
-        }
-
-        function renderStartingElevenSelection() {
-            const grid = document.getElementById('startingPlayersGrid');
-
-            grid.innerHTML = allMatchPlayers.map(player => {
-                const isSelected = startingEleven.some(p => p.name === player.name);
-                return `
-                    <div class="starting-player-item ${isSelected ? 'selected' : ''}"
-                         onclick="toggleStartingPlayer('${player.name}')">
-                        <span class="player-num">${player.number}</span>
-                        <div class="player-info">
-                            <div class="player-name">${player.name}</div>
-                            <div class="player-pos">${player.position}</div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            updateStartingCount();
-        }
-
-        function toggleStartingPlayer(playerName) {
-            const player = allMatchPlayers.find(p => p.name === playerName);
-            if (!player) return;
-
-            const index = startingEleven.findIndex(p => p.name === playerName);
-
-            if (index > -1) {
-                startingEleven.splice(index, 1);
-            } else {
-                if (startingEleven.length >= 11) {
-                    showNotification('Maksimum 11 oyuncu seçebilirsiniz!', 'error');
-                    return;
+            // Find stat
+            const statText = statWords.join(' ');
+            let stat = null;
+            for (const s of STATS) {
+                for (const alias of s.aliases) {
+                    if (statText.includes(normalizeText(alias))) {
+                        stat = s;
+                        break;
+                    }
                 }
-                startingEleven.push(player);
+                if (stat) break;
             }
 
-            renderStartingElevenSelection();
-        }
-
-        function updateStartingCount() {
-            const countEl = document.getElementById('startingCount');
-            const count = startingEleven.length;
-
-            countEl.textContent = `${count} / 11`;
-
-            if (count === 11) {
-                countEl.classList.add('complete');
-                document.getElementById('confirmStartingEleven').disabled = false;
-            } else {
-                countEl.classList.remove('complete');
-                document.getElementById('confirmStartingEleven').disabled = true;
-            }
-        }
-
-        async function confirmStartingEleven() {
-            if (startingEleven.length !== 11) {
-                showNotification('Tam 11 oyuncu seçmelisiniz!', 'error');
-                return;
-            }
-
-            // Sahada ve yedekte olan oyuncuları belirle
-            playersOnField = [...startingEleven];
-            playersOnBench = allMatchPlayers.filter(p => !startingEleven.some(s => s.name === p.name));
-
-            // Oyun sürelerini başlat
-            initPlayerMinutes();
-
-            // Seçilen oyuncuları (tüm maç kadrosu) kaydet
-            selectedPlayers = allMatchPlayers;
-
-            // Maç verilerini ayarla
-            const matchData = {
-                date: parsedMatchData.date || new Date().toISOString().split('T')[0],
-                opponent: parsedMatchData.opponent || 'Rakip',
-                score: '0-0',
-                players: allMatchPlayers // Tüm oyuncular
+            // Create command
+            const command = {
+                id: Date.now(),
+                text: text,
+                player: player,
+                stat: stat,
+                saved: false
             };
 
-            currentMatch = await DB.createMatch(matchData);
-            currentMatch.currentMinute = 0;
-            currentMatch.startingEleven = startingEleven.map(p => p.name);
-            currentMatch.substitutions = [];
-            currentMatch.playerMinutes = playerMinutes;
+            commands.unshift(command);
+            renderCommands();
 
-            saveToStorage(STORAGE_KEYS.CURRENT_MATCH, currentMatch);
-
-            showStatsEntry();
-            showNotification(`Maç başladı! İlk 11 sahada, ${playersOnBench.length} yedek`, 'success');
+            // Haptic
+            if (navigator.vibrate) navigator.vibrate([30, 30, 30]);
         }
 
-        function initPlayerMinutes() {
-            playerMinutes = {};
-
-            // İlk 11 için başlangıç dakikası 0
-            startingEleven.forEach(player => {
-                playerMinutes[player.name] = {
-                    periods: [{ start: 0, end: null }],
-                    totalMinutes: 0,
-                    isOnField: true
-                };
-            });
-
-            // Yedekler için henüz oynamadı
-            playersOnBench.forEach(player => {
-                playerMinutes[player.name] = {
-                    periods: [],
-                    totalMinutes: 0,
-                    isOnField: false
-                };
-            });
+        function normalizeText(text) {
+            return text.toLowerCase()
+                .replace(/ı/g, 'i')
+                .replace(/ğ/g, 'g')
+                .replace(/ü/g, 'u')
+                .replace(/ş/g, 's')
+                .replace(/ö/g, 'o')
+                .replace(/ç/g, 'c');
         }
 
-        async function confirmQuickImport() {
-            if (!parsedMatchData) return;
+        function renderCommands() {
+            const container = document.getElementById('commands');
+            document.getElementById('commandCount').textContent = commands.length;
 
-            // Eşleşen oyuncuları seç
-            selectedPlayers = parsedMatchData.players
-                .filter(p => p.matched)
-                .map(p => p.found);
-
-            // Maç verilerini ayarla
-            const matchData = {
-                date: parsedMatchData.date || new Date().toISOString().split('T')[0],
-                opponent: parsedMatchData.opponent || 'Rakip',
-                score: '0-0',
-                players: selectedPlayers
-            };
-
-            currentMatch = await DB.createMatch(matchData);
-            currentMatch.currentMinute = 0;
-            saveToStorage(STORAGE_KEYS.CURRENT_MATCH, currentMatch);
-
-            showStatsEntry();
-            showNotification(`Maç başladı! ${selectedPlayers.length} oyuncu`, 'success');
-        }
-
-        function clearQuickImport() {
-            document.getElementById('quickImportText').value = '';
-            document.getElementById('parsedPreview').classList.remove('active');
-            document.getElementById('startingElevenSection').classList.remove('active');
-            parsedMatchData = null;
-            allMatchPlayers = [];
-            startingEleven = [];
-        }
-
-        // ========================================
-        // Oyuncu Değişikliği (Substitution)
-        // ========================================
-        function openSubstitutionModal() {
-            selectedPlayerOut = null;
-            selectedPlayerIn = null;
-
-            // Dakikayı mevcut dakikaya ayarla
-            document.getElementById('subMinuteInput').value = currentMinute;
-
-            renderSubstitutionModal();
-            document.getElementById('substitutionModal').classList.add('active');
-        }
-
-        function closeSubstitutionModal() {
-            document.getElementById('substitutionModal').classList.remove('active');
-            selectedPlayerOut = null;
-            selectedPlayerIn = null;
-        }
-
-        function renderSubstitutionModal() {
-            // Sahada olanlar
-            const fieldContainer = document.getElementById('playersOnField');
-            fieldContainer.innerHTML = playersOnField.map(player => {
-                const isSelected = selectedPlayerOut && selectedPlayerOut.name === player.name;
-                return `
-                    <div class="sub-player-option ${isSelected ? 'out-selected' : ''}"
-                         onclick="selectPlayerOut('${player.name}')">
-                        <span class="num">${player.number}</span>
-                        <span>${player.name}</span>
+            if (commands.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="padding: 30px;">
+                        <p>Henüz komut yok.<br>"Emre gol" veya "Ali pas artı" deyin.</p>
                     </div>
                 `;
-            }).join('');
-
-            // Yedekte olanlar
-            const benchContainer = document.getElementById('playersOnBench');
-            if (playersOnBench.length === 0) {
-                benchContainer.innerHTML = '<p class="text-muted">Yedek oyuncu yok</p>';
-            } else {
-                benchContainer.innerHTML = playersOnBench.map(player => {
-                    const isSelected = selectedPlayerIn && selectedPlayerIn.name === player.name;
-                    return `
-                        <div class="sub-player-option ${isSelected ? 'selected' : ''}"
-                             onclick="selectPlayerIn('${player.name}')">
-                            <span class="num">${player.number}</span>
-                            <span>${player.name}</span>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            updateConfirmSubButton();
-        }
-
-        function selectPlayerOut(playerName) {
-            selectedPlayerOut = playersOnField.find(p => p.name === playerName);
-            renderSubstitutionModal();
-        }
-
-        function selectPlayerIn(playerName) {
-            selectedPlayerIn = playersOnBench.find(p => p.name === playerName);
-            renderSubstitutionModal();
-        }
-
-        function updateConfirmSubButton() {
-            const btn = document.getElementById('confirmSubBtn');
-            btn.disabled = !selectedPlayerOut || !selectedPlayerIn;
-        }
-
-        function confirmSubstitution() {
-            if (!selectedPlayerOut || !selectedPlayerIn) return;
-
-            const subMinute = parseInt(document.getElementById('subMinuteInput').value) || currentMinute;
-
-            // Ortak fonksiyonu kullan
-            executeSubstitution(selectedPlayerOut, selectedPlayerIn, subMinute);
-
-            closeSubstitutionModal();
-        }
-
-        function renderSubstitutionLog() {
-            const logContainer = document.getElementById('substitutionLog');
-
-            if (substitutions.length === 0) {
-                logContainer.innerHTML = '<p class="text-muted" style="font-size: 0.85rem; text-align: center;">Henüz değişiklik yapılmadı</p>';
                 return;
             }
 
-            logContainer.innerHTML = substitutions.map(sub => `
-                <div class="substitution-log-item">
-                    <span class="minute">${sub.minute}'</span>
-                    <span class="out">⬇️ ${sub.out}</span>
-                    <span>→</span>
-                    <span class="in">⬆️ ${sub.in}</span>
+            container.innerHTML = commands.map((cmd, i) => `
+                <div class="command-item ${cmd.saved ? 'saved' : ''}" onclick="openEditSheet(${i})">
+                    <div class="command-checkbox"></div>
+                    <div class="command-content">
+                        <div class="command-text">"${cmd.text}"</div>
+                        <div class="command-parsed">
+                            ${cmd.player ? `<span class="player">${cmd.player}</span>` : '<span class="unknown">Oyuncu?</span>'}
+                            ${cmd.stat ? `<span class="stat">${cmd.stat.name}</span>` : '<span class="unknown">İstatistik?</span>'}
+                        </div>
+                    </div>
                 </div>
             `).join('');
         }
 
-        function updateSubstitutionCounts() {
-            document.getElementById('onFieldCount').textContent = playersOnField.length;
-            document.getElementById('onBenchCount').textContent = playersOnBench.length;
+        // ==========================================
+        // EDIT SHEET
+        // ==========================================
+        function openEditSheet(index) {
+            editingIndex = index;
+            const cmd = commands[index];
+
+            // Render players
+            const playersContainer = document.getElementById('editPlayers');
+            const matchPlayers = currentMatch?.players || DEFAULT_PLAYERS;
+            playersContainer.innerHTML = matchPlayers.map(p => `
+                <button class="edit-btn ${cmd.player === p ? 'selected' : ''}"
+                    onclick="selectEditPlayer('${p}')">${p}</button>
+            `).join('');
+
+            // Render stats
+            const statsContainer = document.getElementById('editStats');
+            statsContainer.innerHTML = STATS.map(s => `
+                <button class="edit-btn ${cmd.stat?.id === s.id ? 'selected' : ''}"
+                    onclick="selectEditStat('${s.id}')">${s.name}</button>
+            `).join('');
+
+            document.getElementById('editSheet').classList.add('active');
         }
 
-        // ========================================
-        // Kadro Grid Render
-        // ========================================
-        function renderRosterGrid() {
-            const roster = getRoster();
-            const grid = document.getElementById('rosterGrid');
+        function closeEditSheet(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('editSheet').classList.remove('active');
+            editingIndex = null;
+        }
 
-            // Pozisyona göre sırala
-            const positionOrder = { 'Kaleci': 1, 'Savunma': 2, 'Ortasaha': 3, 'Forvet': 4 };
-            roster.sort((a, b) => (positionOrder[a.position] || 5) - (positionOrder[b.position] || 5));
+        function selectEditPlayer(name) {
+            commands[editingIndex].player = name;
+            openEditSheet(editingIndex); // Re-render
+        }
 
-            grid.innerHTML = roster.map(player => `
-                <div class="selectable-player ${selectedPlayers.some(p => p.name === player.name) ? 'selected' : ''}"
-                     onclick="togglePlayerSelection('${player.name}')">
-                    <span class="number">${player.number}</span>
-                    <div>
-                        <div style="font-weight: 500;">${player.name}</div>
-                        <div style="font-size: 0.75rem; color: var(--text-muted);">${player.position}</div>
+        function selectEditStat(id) {
+            commands[editingIndex].stat = STATS.find(s => s.id === id);
+            openEditSheet(editingIndex); // Re-render
+        }
+
+        async function saveCommand() {
+            const cmd = commands[editingIndex];
+            if (!cmd.player || !cmd.stat) {
+                alert('Oyuncu ve istatistik seçin!');
+                return;
+            }
+
+            cmd.saved = true;
+
+            // Save to Supabase if online
+            if (isOnline && currentMatch) {
+                try {
+                    await db.from('match_stats').upsert({
+                        match_id: currentMatch.id,
+                        player_name: cmd.player,
+                        stat_type: cmd.stat.id,
+                        value: 1
+                    }, { onConflict: 'match_id,player_name,stat_type' });
+                } catch (e) {
+                    console.error('Save error:', e);
+                }
+            }
+
+            renderCommands();
+            closeEditSheet();
+
+            if (navigator.vibrate) navigator.vibrate(100);
+        }
+
+        function deleteCommand() {
+            commands.splice(editingIndex, 1);
+            renderCommands();
+            closeEditSheet();
+        }
+
+        // ==========================================
+        // MATCH MANAGEMENT
+        // ==========================================
+        async function loadMatches() {
+            let matches = [];
+
+            if (isOnline) {
+                try {
+                    const { data, error } = await db.from('matches')
+                        .select('*')
+                        .order('created_at', { ascending: false });
+
+                    if (!error && data) {
+                        matches = data;
+                    }
+                } catch (e) {
+                    console.error('Load matches error:', e);
+                }
+            }
+
+            // Fallback to localStorage
+            if (matches.length === 0) {
+                matches = JSON.parse(localStorage.getItem('matches') || '[]');
+            }
+
+            renderMatches(matches);
+        }
+
+        function renderMatches(matches) {
+            const container = document.getElementById('matchList');
+            const emptyState = document.getElementById('emptyState');
+
+            if (matches.length === 0) {
+                container.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            container.style.display = 'flex';
+            emptyState.style.display = 'none';
+
+            container.innerHTML = matches.map(m => `
+                <div class="match-card" onclick="openMatch('${m.id}')">
+                    <h3>vs ${m.opponent || 'Rakip'}</h3>
+                    <div class="meta">
+                        ${new Date(m.date || m.created_at).toLocaleDateString('tr-TR')}
+                        ${m.time ? ' • ' + m.time : ''}
                     </div>
                 </div>
             `).join('');
+        }
 
+        function showNewMatchForm() {
+            document.getElementById('matchListView').classList.remove('active');
+            document.getElementById('newMatchView').classList.add('active');
+            selectedPlayers = [];
             updateSelectedCount();
         }
 
-        // ========================================
-        // Oyuncu Seçim
-        // ========================================
-        function togglePlayerSelection(playerName) {
-            const roster = getRoster();
-            const player = roster.find(p => p.name === playerName);
-            if (!player) return;
+        function showMatchList() {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('matchListView').classList.add('active');
+            loadMatches();
+        }
 
-            const index = selectedPlayers.findIndex(p => p.name === playerName);
+        function loadPlayerChips() {
+            const container = document.getElementById('playerChips');
+            container.innerHTML = DEFAULT_PLAYERS.map(p => `
+                <div class="player-chip" onclick="togglePlayer('${p}')" id="chip-${p}">${p}</div>
+            `).join('');
+        }
 
+        function togglePlayer(name) {
+            const index = selectedPlayers.indexOf(name);
             if (index > -1) {
                 selectedPlayers.splice(index, 1);
             } else {
                 if (selectedPlayers.length >= 11) {
-                    showNotification('Maksimum 11 oyuncu seçebilirsiniz!', 'error');
+                    alert('Maksimum 11 oyuncu!');
                     return;
                 }
-                selectedPlayers.push(player);
+                selectedPlayers.push(name);
             }
 
-            renderRosterGrid();
-            renderSelectedPlayers();
+            document.getElementById(`chip-${name}`).classList.toggle('selected', selectedPlayers.includes(name));
             updateSelectedCount();
         }
 
-        function renderSelectedPlayers() {
-            const list = document.getElementById('selectedPlayersList');
-
-            if (selectedPlayers.length === 0) {
-                list.innerHTML = '<p class="text-muted text-center">Henüz oyuncu seçilmedi</p>';
-                document.getElementById('startMatchBtn').disabled = true;
-                return;
-            }
-
-            list.innerHTML = selectedPlayers.map(player => `
-                <div class="player-item">
-                    <div class="player-info">
-                        <span class="player-number">${player.number}</span>
-                        <div>
-                            <div class="player-name">${player.name}</div>
-                            <div class="player-position">${player.position}</div>
-                        </div>
-                    </div>
-                    <button class="btn btn-sm btn-danger" onclick="togglePlayerSelection('${player.name}')">✕</button>
-                </div>
-            `).join('');
-
-            document.getElementById('startMatchBtn').disabled = selectedPlayers.length !== 11;
-        }
-
         function updateSelectedCount() {
-            const countEl = document.getElementById('selectedCount');
-            const count = selectedPlayers.length;
-
-            countEl.querySelector('.count').textContent = count;
-            countEl.classList.remove('full', 'over');
-
-            if (count === 11) {
-                countEl.classList.add('full');
-            } else if (count > 11) {
-                countEl.classList.add('over');
-            }
+            document.getElementById('selectedCount').textContent = `${selectedPlayers.length} / 11 seçildi`;
         }
 
-        // ========================================
-        // Maç Başlat
-        // ========================================
-        document.getElementById('startMatchBtn').addEventListener('click', async () => {
+        async function createMatch() {
+            const opponent = document.getElementById('opponentInput').value || 'Rakip';
+            const date = document.getElementById('dateInput').value;
+            const time = document.getElementById('timeInput').value;
+
             if (selectedPlayers.length !== 11) {
-                showNotification('Tam 11 oyuncu seçmelisiniz!', 'error');
+                alert('11 oyuncu seçmelisiniz!');
                 return;
             }
 
             const matchData = {
-                date: document.getElementById('matchDate').value,
-                opponent: document.getElementById('opponent').value || 'Rakip',
-                score: document.getElementById('score').value || '0-0',
-                players: selectedPlayers
+                opponent,
+                date,
+                time,
+                players: selectedPlayers,
+                score: '0-0',
+                created_at: new Date().toISOString()
             };
 
-            currentMatch = await DB.createMatch(matchData);
-            currentMatch.currentMinute = 0;
-            saveToStorage(STORAGE_KEYS.CURRENT_MATCH, currentMatch);
-
-            showStatsEntry();
-            showNotification('Maç başladı!', 'success');
-        });
-
-        // ========================================
-        // İstatistik Giriş Ekranı
-        // ========================================
-        function showStatsEntry() {
-            document.getElementById('matchSetupSection').style.display = 'none';
-            document.getElementById('statsEntrySection').classList.add('active');
-
-            // Maç bilgilerini göster
-            document.getElementById('displayDate').textContent = formatDate(currentMatch.date);
-            document.getElementById('displayOpponent').textContent = 'vs ' + currentMatch.opponent;
-            document.getElementById('displayScore').textContent = currentMatch.score || '0-0';
-            document.getElementById('minuteValue').textContent = currentMinute + "'";
-
-            // Değişiklik state'lerini yükle
-            if (currentMatch.startingEleven && currentMatch.playerMinutes) {
-                loadSubstitutionState();
-            }
-
-            renderActivePlayersBar();
-            renderStatsGrid();
-            renderLogList();
-            renderSubstitutionLog();
-            updateSubstitutionCounts();
-            updateSelectedPlayerDisplay();
-            updateMobileSelectedPlayer();
-
-            // Mobil panelleri göster
-            document.getElementById('mobileSelectedPlayer').style.display = 'block';
-            document.getElementById('mobileVoiceSection').style.display = 'block';
-        }
-
-        function loadSubstitutionState() {
-            // Kaydedilmiş state'leri yükle
-            allMatchPlayers = currentMatch.players || [];
-            substitutions = currentMatch.substitutions || [];
-            playerMinutes = currentMatch.playerMinutes || {};
-
-            // Sahada ve yedekte kimlerin olduğunu hesapla
-            playersOnField = [];
-            playersOnBench = [];
-
-            allMatchPlayers.forEach(player => {
-                const pm = playerMinutes[player.name];
-                if (pm && pm.isOnField) {
-                    playersOnField.push(player);
-                } else {
-                    playersOnBench.push(player);
-                }
-            });
-
-            // İlk 11'i yükle
-            startingEleven = allMatchPlayers.filter(p =>
-                currentMatch.startingEleven && currentMatch.startingEleven.includes(p.name)
-            );
-        }
-
-        function renderActivePlayersBar() {
-            const bar = document.getElementById('activePlayersBar');
-
-            // Sadece sahada olan oyuncuları göster
-            const activePlayers = playersOnField.length > 0 ? playersOnField : currentMatch.players;
-
-            bar.innerHTML = activePlayers.map(player => `
-                <div class="player-chip ${activePlayer && activePlayer.name === player.name ? 'active' : ''}"
-                     onclick="selectActivePlayer('${player.name}')">
-                    <span class="num">${player.number}</span>
-                    <span>${player.name.split(' ')[0]}</span>
-                </div>
-            `).join('');
-        }
-
-        function selectActivePlayer(playerName) {
-            const player = currentMatch.players.find(p => p.name === playerName);
-            activePlayer = player;
-            updateSelectedPlayerDisplay();
-            updateMobileSelectedPlayer();
-            renderActivePlayersBar();
-            renderStatsGrid();
-            vibrate([30]); // Kısa titreşim
-        }
-
-        function updateSelectedPlayerDisplay() {
-            const display = document.getElementById('selectedPlayerDisplay');
-            if (activePlayer) {
-                display.classList.add('has-player');
-                display.innerHTML = `
-                    <span class="player-num">${activePlayer.number}</span>
-                    <span class="player-name">${activePlayer.name}</span>
-                `;
-            } else {
-                display.classList.remove('has-player');
-                display.innerHTML = '<span class="no-player">👆 Yukarıdan oyuncu seçin</span>';
-            }
-        }
-
-        // ========================================
-        // İstatistik Grid
-        // ========================================
-        function renderStatsGrid() {
-            const positiveGrid = document.getElementById('positiveStatsGrid');
-            const negativeGrid = document.getElementById('negativeStatsGrid');
-            const otherGrid = document.getElementById('otherStatsGrid');
-
-            // Kategorilere ayır
-            const positiveStats = STATS_LIST.filter(s => POSITIVE_STATS.includes(s.id));
-            const negativeStats = STATS_LIST.filter(s => NEGATIVE_STATS.includes(s.id));
-            const otherStats = STATS_LIST.filter(s => !POSITIVE_STATS.includes(s.id) && !NEGATIVE_STATS.includes(s.id));
-
-            // Her kategori için render
-            positiveGrid.innerHTML = renderStatButtons(positiveStats, 'positive');
-            negativeGrid.innerHTML = renderStatButtons(negativeStats, 'negative');
-            otherGrid.innerHTML = renderStatButtons(otherStats, '');
-
-            // Kategori sayılarını güncelle
-            updateCategoryCounts();
-
-            // TB butonunu güncelle
-            updateTBButton();
-        }
-
-        function renderStatButtons(stats, type) {
-            return stats.map(stat => {
-                const value = activePlayer && currentMatch.stats[activePlayer.name]
-                    ? currentMatch.stats[activePlayer.name][stat.id] || 0
-                    : 0;
-
-                return `
-                    <button class="stat-btn ${type} ${value > 0 ? 'has-value' : ''}"
-                            onclick="addStat('${stat.id}')"
-                            oncontextmenu="removeStat('${stat.id}'); return false;"
-                            ${!activePlayer ? 'disabled' : ''}>
-                        ${stat.name}
-                        <span class="value">${value}</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function updateCategoryCounts() {
-            if (!activePlayer || !currentMatch.stats[activePlayer.name]) {
-                document.getElementById('positiveCategoryCount').textContent = '0';
-                document.getElementById('negativeCategoryCount').textContent = '0';
-                document.getElementById('otherCategoryCount').textContent = '0';
-                return;
-            }
-
-            const stats = currentMatch.stats[activePlayer.name];
-
-            // Olumlu toplam
-            let positiveTotal = 0;
-            POSITIVE_STATS.forEach(statId => {
-                positiveTotal += stats[statId] || 0;
-            });
-            document.getElementById('positiveCategoryCount').textContent = positiveTotal;
-
-            // Olumsuz toplam
-            let negativeTotal = 0;
-            NEGATIVE_STATS.forEach(statId => {
-                negativeTotal += stats[statId] || 0;
-            });
-            document.getElementById('negativeCategoryCount').textContent = negativeTotal;
-
-            // Diğerleri toplam
-            let otherTotal = 0;
-            STATS_LIST.forEach(stat => {
-                if (!POSITIVE_STATS.includes(stat.id) && !NEGATIVE_STATS.includes(stat.id)) {
-                    otherTotal += stats[stat.id] || 0;
-                }
-            });
-            document.getElementById('otherCategoryCount').textContent = otherTotal;
-        }
-
-        function updateTBButton() {
-            const tbButton = document.getElementById('tbMainButton');
-            const tbValue = document.getElementById('tbValue');
-            const tbStatusIcon = document.getElementById('tbStatusIcon');
-            const tbComparison = document.getElementById('tbComparison');
-
-            if (!activePlayer || !currentMatch.stats[activePlayer.name]) {
-                tbValue.textContent = '0';
-                tbStatusIcon.textContent = '⏳';
-                tbButton.classList.remove('matched', 'warning');
-                document.getElementById('tbCount').textContent = '0';
-                document.getElementById('positiveCount').textContent = '0';
-                document.getElementById('negativeCount').textContent = '0';
-                document.getElementById('tbResult').textContent = 'Fark: 0';
-                document.getElementById('tbResult').classList.remove('ok', 'diff');
-                return;
-            }
-
-            const stats = currentMatch.stats[activePlayer.name];
-            const tb = stats.tb || 0;
-
-            // Olumlu ve olumsuz toplamları hesapla
-            let positiveTotal = 0;
-            POSITIVE_STATS.forEach(statId => {
-                positiveTotal += stats[statId] || 0;
-            });
-
-            let negativeTotal = 0;
-            NEGATIVE_STATS.forEach(statId => {
-                negativeTotal += stats[statId] || 0;
-            });
-
-            const oluTotal = positiveTotal + negativeTotal;
-            const fark = tb - oluTotal;
-
-            // UI güncelle
-            tbValue.textContent = tb;
-            document.getElementById('tbCount').textContent = tb;
-            document.getElementById('positiveCount').textContent = positiveTotal;
-            document.getElementById('negativeCount').textContent = negativeTotal;
-
-            const tbResult = document.getElementById('tbResult');
-
-            if (fark === 0 && tb > 0) {
-                tbStatusIcon.textContent = '✅';
-                tbButton.classList.add('matched');
-                tbButton.classList.remove('warning');
-                tbResult.textContent = 'Eşit ✓';
-                tbResult.classList.add('ok');
-                tbResult.classList.remove('diff');
-            } else if (fark !== 0) {
-                tbStatusIcon.textContent = '⚠️';
-                tbButton.classList.add('warning');
-                tbButton.classList.remove('matched');
-                tbResult.textContent = `Fark: ${fark > 0 ? '+' : ''}${fark}`;
-                tbResult.classList.add('diff');
-                tbResult.classList.remove('ok');
-            } else {
-                tbStatusIcon.textContent = '⏳';
-                tbButton.classList.remove('matched', 'warning');
-                tbResult.textContent = 'Fark: 0';
-                tbResult.classList.remove('ok', 'diff');
-            }
-        }
-
-        function addTB() {
-            if (!activePlayer) {
-                showNotification('Önce oyuncu seçin!', 'error');
-                return;
-            }
-
-            if (!currentMatch.stats[activePlayer.name]) {
-                currentMatch.stats[activePlayer.name] = { tb: 0 };
-            }
-
-            currentMatch.stats[activePlayer.name].tb =
-                (currentMatch.stats[activePlayer.name].tb || 0) + 1;
-
-            // Log ekle
-            currentMatch.logs.unshift({
-                minute: currentMinute,
-                player: activePlayer.name,
-                stat: 'Topla Buluşma',
-                timestamp: new Date().toISOString()
-            });
-
-            saveMatchProgress();
-            updateTBButton();
-            updateMobileSelectedPlayer();
-            renderLogList();
-            vibrate([30]);
-
-            showNotification(`${activePlayer.name}: TB +1`, 'success');
-        }
-
-        function removeTB() {
-            if (!activePlayer) {
-                showNotification('Önce oyuncu seçin!', 'error');
-                return;
-            }
-
-            if (!currentMatch.stats[activePlayer.name]) {
-                return;
-            }
-
-            const currentValue = currentMatch.stats[activePlayer.name].tb || 0;
-            if (currentValue <= 0) {
-                showNotification('TB değeri zaten 0!', 'error');
-                return;
-            }
-
-            currentMatch.stats[activePlayer.name].tb = currentValue - 1;
-
-            // Log ekle
-            currentMatch.logs.unshift({
-                minute: currentMinute,
-                player: activePlayer.name,
-                stat: 'Topla Buluşma (düzeltme: -1)',
-                timestamp: new Date().toISOString()
-            });
-
-            saveMatchProgress();
-            updateTBButton();
-            updateMobileSelectedPlayer();
-            renderLogList();
-            vibrate([20, 30, 20]);
-
-            showNotification(`${activePlayer.name}: TB -1`, 'info');
-        }
-
-        function addStat(statId) {
-            if (!activePlayer) {
-                showNotification('Önce oyuncu seçin!', 'error');
-                return;
-            }
-
-            if (!currentMatch.stats[activePlayer.name]) {
-                currentMatch.stats[activePlayer.name] = { tb: 0 };
-            }
-
-            currentMatch.stats[activePlayer.name][statId] =
-                (currentMatch.stats[activePlayer.name][statId] || 0) + 1;
-
-            // Log ekle
-            const stat = STATS_LIST.find(s => s.id === statId);
-            currentMatch.logs.unshift({
-                minute: currentMinute,
-                player: activePlayer.name,
-                stat: stat.name,
-                timestamp: new Date().toISOString()
-            });
-
-            saveMatchProgress();
-            renderStatsGrid();
-            updateMobileSelectedPlayer();
-            renderLogList();
-            vibrate([30]);
-
-            showNotification(`${activePlayer.name}: ${stat.name} +1`, 'success');
-        }
-
-        function removeStat(statId) {
-            if (!activePlayer) {
-                showNotification('Önce oyuncu seçin!', 'error');
-                return;
-            }
-
-            if (!currentMatch.stats[activePlayer.name]) {
-                return;
-            }
-
-            const currentValue = currentMatch.stats[activePlayer.name][statId] || 0;
-            if (currentValue <= 0) {
-                showNotification('Değer zaten 0!', 'error');
-                return;
-            }
-
-            currentMatch.stats[activePlayer.name][statId] = currentValue - 1;
-
-            // Log ekle (silme işlemi)
-            const stat = STATS_LIST.find(s => s.id === statId);
-            currentMatch.logs.unshift({
-                minute: currentMinute,
-                player: activePlayer.name,
-                stat: stat.name + ' (düzeltme: -1)',
-                timestamp: new Date().toISOString()
-            });
-
-            saveMatchProgress();
-            renderStatsGrid();
-            updateMobileSelectedPlayer();
-            renderLogList();
-            vibrate([20, 30, 20]);
-
-            showNotification(`${activePlayer.name}: ${stat.name} -1`, 'info');
-        }
-
-        // ========================================
-        // Dakika Kontrolü
-        // ========================================
-        function changeMinute(delta) {
-            currentMinute = Math.max(0, currentMinute + delta);
-            document.getElementById('minuteValue').textContent = currentMinute + "'";
-            currentMatch.currentMinute = currentMinute;
-            saveMatchProgress();
-        }
-
-        // ========================================
-        // Sesli Komut İşleme
-        // ========================================
-        function handleVoiceCommand(transcript) {
-            const input = document.getElementById('voiceInput');
-            if (input) input.value = transcript;
-
-            // Mobil status güncelle
-            updateMobileVoiceStatus(transcript, 'listening');
-
-            // Komutu parse et
-            processCommand(transcript);
-
-            // Mobil: Başarılı komut sonrası status güncelle
-            updateMobileVoiceStatus('✅ Kaydedildi!', 'success');
-
-            // 2 saniye sonra varsayılan mesaja dön
-            setTimeout(() => {
-                updateMobileVoiceStatus('"Emre gol" veya "Yalçın pas artı" deyin', '');
-            }, 2000);
-        }
-
-        // ========================================
-        // Mobil Fonksiyonlar
-        // ========================================
-        function toggleMobileVoice() {
-            const btn = document.getElementById('mobileVoiceBtn');
-            const indicator = document.getElementById('listeningIndicator');
-
-            if (isMobileListening) {
-                // Dinlemeyi durdur
-                if (recognition) recognition.stop();
-                isMobileListening = false;
-                btn.classList.remove('listening');
-                btn.querySelector('.btn-text').textContent = 'Sesli Komut Ver';
-                btn.querySelector('.mic-icon').textContent = '🎤';
-                indicator.classList.remove('active');
-                updateMobileVoiceStatus('"Emre gol" veya "Yalçın pas artı" deyin', '');
-            } else {
-                // Dinlemeyi başlat
-                if (recognition) {
-                    recognition.start();
-                    isMobileListening = true;
-                    btn.classList.add('listening');
-                    btn.querySelector('.btn-text').textContent = 'Dinleniyor... (Durdurmak için dokun)';
-                    btn.querySelector('.mic-icon').textContent = '🔴';
-                    indicator.classList.add('active');
-                    updateMobileVoiceStatus('🎤 Konuşun...', 'listening');
-                } else {
-                    updateMobileVoiceStatus('❌ Mikrofon desteklenmiyor', 'error');
-                }
-            }
-        }
-
-        function updateMobileVoiceStatus(message, type) {
-            const status = document.getElementById('mobileVoiceStatus');
-            if (status) {
-                status.textContent = message;
-                status.className = 'mobile-voice-status';
-                if (type) status.classList.add(type);
-            }
-        }
-
-        function updateMobileSelectedPlayer() {
-            const badge = document.getElementById('mobilePlayerBadge');
-            const noPlayer = document.getElementById('mobileNoPlayer');
-            const quickStats = document.getElementById('mobileQuickStats');
-
-            if (activePlayer && currentMatch) {
-                // Oyuncu seçili
-                noPlayer.style.display = 'none';
-                badge.style.display = 'inline-block';
-                badge.textContent = `${activePlayer.number} ${activePlayer.name}`;
-                quickStats.style.display = 'flex';
-
-                // İstatistikleri göster
-                const stats = currentMatch.stats[activePlayer.name] || { tb: 0 };
-                let posTotal = 0, negTotal = 0;
-
-                POSITIVE_STATS.forEach(id => posTotal += stats[id] || 0);
-                NEGATIVE_STATS.forEach(id => negTotal += stats[id] || 0);
-
-                document.getElementById('mobileStatTB').textContent = stats.tb || 0;
-                document.getElementById('mobileStatPos').textContent = posTotal;
-                document.getElementById('mobileStatNeg').textContent = negTotal;
-            } else {
-                // Oyuncu seçili değil
-                noPlayer.style.display = 'inline';
-                badge.style.display = 'none';
-                quickStats.style.display = 'none';
-            }
-        }
-
-        // Titreşim geri bildirimi (mobil için)
-        function vibrate(pattern = [50]) {
-            if (navigator.vibrate) {
-                navigator.vibrate(pattern);
-            }
-        }
-
-        function processCommand(command) {
-            const normalized = normalizeText(command);
-
-            // Önce değişiklik komutu mu kontrol et
-            if (isSubstitutionCommand(normalized)) {
-                processSubstitutionCommand(command);
-                return;
-            }
-
-            // Normal istatistik komutu
-            const parts = normalized.split(' ');
-
-            // Oyuncu bul
-            let foundPlayer = null;
-            let statPart = '';
-
-            for (let i = 0; i < parts.length; i++) {
-                const playerCandidate = parts.slice(0, i + 1).join(' ');
-                const player = findPlayerByName(currentMatch.players, playerCandidate);
-                if (player) {
-                    foundPlayer = player;
-                    statPart = parts.slice(i + 1).join(' ');
-                }
-            }
-
-            if (!foundPlayer) {
-                // Tek kelime ile dene
-                foundPlayer = findPlayerByName(currentMatch.players, parts[0]);
-                if (foundPlayer) {
-                    statPart = parts.slice(1).join(' ');
-                }
-            }
-
-            if (!foundPlayer) {
-                showNotification('Oyuncu bulunamadı: ' + command, 'error');
-                return;
-            }
-
-            // TB kontrolü
-            const normalizedStatPart = normalizeText(statPart);
-            if (normalizedStatPart === 'tb' || normalizedStatPart === 'topla bulusma' || normalizedStatPart === 'topla') {
-                activePlayer = foundPlayer;
-                renderActivePlayersBar();
-                updateSelectedPlayerDisplay();
-                addTB();
-                document.getElementById('voiceInput').value = '';
-                return;
-            }
-
-            // İstatistik bul
-            const stat = findStatByAlias(statPart);
-            if (!stat) {
-                showNotification('İstatistik bulunamadı: ' + statPart, 'error');
-                return;
-            }
-
-            // Oyuncuyu seç ve stat ekle
-            activePlayer = foundPlayer;
-            renderActivePlayersBar();
-            updateSelectedPlayerDisplay();
-            addStat(stat.id);
-
-            // Input temizle
-            document.getElementById('voiceInput').value = '';
-        }
-
-        // ========================================
-        // Sesli Değişiklik Komutu İşleme
-        // ========================================
-        function isSubstitutionCommand(text) {
-            // Değişiklik komutlarını tespit et
-            const subKeywords = ['cikti', 'girdi', 'cikar', 'cikart', 'degisiklik', 'yerine'];
-            return subKeywords.some(keyword => text.includes(keyword));
-        }
-
-        function processSubstitutionCommand(command) {
-            const normalized = normalizeText(command);
-
-            // Dakika parse et (varsa)
-            let minute = currentMinute;
-            const minutePatterns = [
-                /dakika\s*(\d+)/i,
-                /(\d+)\s*['']?\s*(?:da|de|dakika)/i,
-                /(\d+)\s*[']/
-            ];
-
-            for (const pattern of minutePatterns) {
-                const match = command.match(pattern) || normalized.match(pattern);
-                if (match) {
-                    minute = parseInt(match[1]);
-                    break;
-                }
-            }
-
-            // Çıkan ve giren oyuncuyu bul
-            let playerOut = null;
-            let playerIn = null;
-
-            // Pattern 1: "X çıktı Y girdi"
-            const pattern1 = normalized.match(/(\w+)\s+(?:cikti|cikar|cikart).*?(\w+)\s+girdi/i);
-            if (pattern1) {
-                playerOut = findPlayerInMatchByName(pattern1[1]);
-                playerIn = findPlayerInMatchByName(pattern1[2]);
-            }
-
-            // Pattern 2: "X yerine Y" veya "X'in yerine Y"
-            if (!playerOut || !playerIn) {
-                const pattern2 = normalized.match(/(\w+)(?:'?i?n?)?\s+yerine\s+(\w+)/i);
-                if (pattern2) {
-                    playerOut = findPlayerInMatchByName(pattern2[1]);
-                    playerIn = findPlayerInMatchByName(pattern2[2]);
-                }
-            }
-
-            // Pattern 3: "Y girdi X çıktı" (ters sıra)
-            if (!playerOut || !playerIn) {
-                const pattern3 = normalized.match(/(\w+)\s+girdi.*?(\w+)\s+(?:cikti|cikar)/i);
-                if (pattern3) {
-                    playerIn = findPlayerInMatchByName(pattern3[1]);
-                    playerOut = findPlayerInMatchByName(pattern3[2]);
-                }
-            }
-
-            // Bulunamadıysa veya hatalıysa
-            if (!playerOut) {
-                showNotification('Çıkacak oyuncu bulunamadı', 'error');
-                return;
-            }
-            if (!playerIn) {
-                showNotification('Girecek oyuncu bulunamadı', 'error');
-                return;
-            }
-
-            // Çıkan oyuncu sahada mı kontrol et
-            if (!playersOnField.some(p => p.name === playerOut.name)) {
-                showNotification(`${playerOut.name} sahada değil!`, 'error');
-                return;
-            }
-
-            // Giren oyuncu yedekte mi kontrol et
-            if (!playersOnBench.some(p => p.name === playerIn.name)) {
-                showNotification(`${playerIn.name} yedekte değil!`, 'error');
-                return;
-            }
-
-            // Değişikliği uygula
-            executeSubstitution(playerOut, playerIn, minute);
-
-            // Input temizle
-            document.getElementById('voiceInput').value = '';
-        }
-
-        function findPlayerInMatchByName(name) {
-            const normalized = normalizeText(name);
-
-            // Önce tüm maç oyuncularında ara
-            let found = allMatchPlayers.find(p => {
-                const nameParts = normalizeText(p.name).split(' ');
-                return nameParts.some(part => part === normalized) ||
-                       normalizeText(p.name) === normalized;
-            });
-
-            if (found) return found;
-
-            // Kısmi eşleşme dene
-            found = allMatchPlayers.find(p => {
-                const nameParts = normalizeText(p.name).split(' ');
-                return nameParts.some(part => part.startsWith(normalized) || normalized.startsWith(part));
-            });
-
-            return found;
-        }
-
-        function executeSubstitution(playerOut, playerIn, minute) {
-            // Çıkan oyuncunun süresini bitir
-            if (playerMinutes[playerOut.name]) {
-                const periods = playerMinutes[playerOut.name].periods;
-                if (periods.length > 0 && periods[periods.length - 1].end === null) {
-                    periods[periods.length - 1].end = minute;
-                }
-                playerMinutes[playerOut.name].isOnField = false;
-            }
-
-            // Giren oyuncunun süresini başlat
-            if (!playerMinutes[playerIn.name]) {
-                playerMinutes[playerIn.name] = { periods: [], totalMinutes: 0, isOnField: false };
-            }
-            playerMinutes[playerIn.name].periods.push({ start: minute, end: null });
-            playerMinutes[playerIn.name].isOnField = true;
-
-            // Listeleri güncelle
-            playersOnField = playersOnField.filter(p => p.name !== playerOut.name);
-            playersOnField.push(playerIn);
-
-            playersOnBench = playersOnBench.filter(p => p.name !== playerIn.name);
-            playersOnBench.push(playerOut);
-
-            // Değişikliği kaydet
-            const substitution = {
-                minute: minute,
-                out: playerOut.name,
-                in: playerIn.name,
-                timestamp: new Date().toISOString()
-            };
-            substitutions.push(substitution);
-
-            // Maç verisini güncelle
-            if (currentMatch) {
-                currentMatch.substitutions = substitutions;
-                currentMatch.playerMinutes = playerMinutes;
-                saveMatchProgress();
-            }
-
-            renderSubstitutionLog();
-            renderActivePlayersBar();
-            renderTBGrid();
-            updateSubstitutionCounts();
-
-            showNotification(`${minute}' - ${playerOut.name} ⬇️ ${playerIn.name} ⬆️`, 'success');
-        }
-
-        // Enter ile komut gönder
-        document.getElementById('voiceInput').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                processCommand(e.target.value);
-                e.target.value = '';
-            }
-        });
-
-        // ========================================
-        // Log Panel
-        // ========================================
-        function toggleLogPanel() {
-            document.getElementById('logPanel').classList.toggle('open');
-        }
-
-        function renderLogList() {
-            const list = document.getElementById('logList');
-
-            if (!currentMatch.logs || currentMatch.logs.length === 0) {
-                list.innerHTML = '<p class="text-muted text-center">Henüz kayıt yok</p>';
-                return;
-            }
-
-            list.innerHTML = currentMatch.logs.slice(0, 50).map(log => `
-                <div class="log-item">
-                    <span class="time">${log.minute}'</span>
-                    <span class="player">${log.player}</span>
-                    <span class="stat">- ${log.stat}</span>
-                </div>
-            `).join('');
-        }
-
-        // ========================================
-        // Maç İşlemleri
-        // ========================================
-        function saveMatchProgress() {
-            updateMatch(currentMatch.id, currentMatch);
-            saveToStorage(STORAGE_KEYS.CURRENT_MATCH, currentMatch);
-        }
-
-        function endMatch() {
-            if (!confirm('Maçı bitirmek istediğinizden emin misiniz?')) return;
-
-            // Son dakikayı al
-            const finalMinute = currentMinute;
-
-            // Skoru güncelle
-            const newScore = prompt('Final skorunu girin (örn: 3-1):', currentMatch.score);
-            if (newScore) {
-                currentMatch.score = newScore;
-            }
-
-            // Sahada olan oyuncuların sürelerini kapat
-            calculateFinalPlayingTimes(finalMinute);
-
-            // Maç verilerini güncelle
-            currentMatch.playerMinutes = playerMinutes;
-            currentMatch.substitutions = substitutions;
-            currentMatch.finalMinute = finalMinute;
-
-            updateMatch(currentMatch.id, currentMatch);
-            localStorage.removeItem(STORAGE_KEYS.CURRENT_MATCH);
-
-            // Oyun sürelerini göster
-            showPlayingTimeSummary(finalMinute);
-        }
-
-        function calculateFinalPlayingTimes(finalMinute) {
-            // Sahada olan herkesin süresini kapat
-            Object.keys(playerMinutes).forEach(playerName => {
-                const pm = playerMinutes[playerName];
-                if (pm.periods && pm.periods.length > 0) {
-                    const lastPeriod = pm.periods[pm.periods.length - 1];
-                    if (lastPeriod.end === null) {
-                        lastPeriod.end = finalMinute;
+            if (isOnline) {
+                try {
+                    const { data, error } = await db.from('matches').insert([matchData]).select().single();
+                    if (!error && data) {
+                        currentMatch = data;
                     }
+                } catch (e) {
+                    console.error('Create match error:', e);
                 }
+            }
 
-                // Toplam süreyi hesapla
-                pm.totalMinutes = pm.periods.reduce((total, period) => {
-                    const start = period.start || 0;
-                    const end = period.end || finalMinute;
-                    return total + (end - start);
-                }, 0);
-            });
+            // Also save to localStorage
+            if (!currentMatch) {
+                matchData.id = Date.now();
+                currentMatch = matchData;
+            }
+
+            const matches = JSON.parse(localStorage.getItem('matches') || '[]');
+            matches.unshift(currentMatch);
+            localStorage.setItem('matches', JSON.stringify(matches));
+
+            openMatchEntry(currentMatch);
         }
 
-        function showPlayingTimeSummary(finalMinute) {
-            // Modal oluştur
-            const modal = document.createElement('div');
-            modal.className = 'substitution-modal active';
-            modal.innerHTML = `
-                <div class="substitution-modal-content" style="max-width: 700px;">
-                    <h3>⏱️ Maç Sonu - Oyun Süreleri</h3>
-                    <p style="color: var(--text-muted); margin-bottom: 16px;">Toplam maç süresi: ${finalMinute} dakika</p>
-
-                    <div style="margin-bottom: 20px;">
-                        <h4 style="margin-bottom: 12px; color: var(--success);">⚽ İlk 11</h4>
-                        <div class="playing-time-grid">
-                            ${startingEleven.map(player => {
-                                const pm = playerMinutes[player.name];
-                                const mins = pm ? pm.totalMinutes : finalMinute;
-                                return `
-                                    <div class="playing-time-item ${pm && pm.isOnField ? 'on-field' : ''}">
-                                        <div class="player-info">
-                                            <span class="num">${player.number}</span>
-                                            <span>${player.name.split(' ')[0]}</span>
-                                        </div>
-                                        <span class="time-badge">${mins}'</span>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>
-
-                    ${playersOnBench.length > 0 || substitutions.length > 0 ? `
-                    <div style="margin-bottom: 20px;">
-                        <h4 style="margin-bottom: 12px; color: var(--warning);">🔄 Oyuna Giren Yedekler</h4>
-                        <div class="playing-time-grid">
-                            ${allMatchPlayers.filter(p => !startingEleven.some(s => s.name === p.name)).map(player => {
-                                const pm = playerMinutes[player.name];
-                                const mins = pm ? pm.totalMinutes : 0;
-                                return `
-                                    <div class="playing-time-item ${mins === 0 ? 'on-bench' : ''}">
-                                        <div class="player-info">
-                                            <span class="num">${player.number}</span>
-                                            <span>${player.name.split(' ')[0]}</span>
-                                        </div>
-                                        <span class="time-badge">${mins}'</span>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>
-                    ` : ''}
-
-                    ${substitutions.length > 0 ? `
-                    <div style="margin-bottom: 20px;">
-                        <h4 style="margin-bottom: 12px;">📋 Değişiklikler</h4>
-                        ${substitutions.map(sub => `
-                            <div class="substitution-log-item">
-                                <span class="minute">${sub.minute}'</span>
-                                <span class="out">⬇️ ${sub.out}</span>
-                                <span>→</span>
-                                <span class="in">⬆️ ${sub.in}</span>
-                            </div>
-                        `).join('')}
-                    </div>
-                    ` : ''}
-
-                    <div class="sub-modal-actions">
-                        <button class="btn btn-success" onclick="closeEndMatchModal(this)" style="width: 100%;">
-                            ✅ Tamam
-                        </button>
-                    </div>
-                </div>
-            `;
-
-            document.body.appendChild(modal);
+        function openMatch(id) {
+            const matches = JSON.parse(localStorage.getItem('matches') || '[]');
+            currentMatch = matches.find(m => m.id == id);
+            if (currentMatch) {
+                openMatchEntry(currentMatch);
+            }
         }
 
-        function closeEndMatchModal(btn) {
-            const modal = btn.closest('.substitution-modal');
-            modal.remove();
+        function openMatchEntry(match) {
+            currentMatch = match;
+            commands = [];
 
-            showNotification('Maç kaydedildi!', 'success');
+            document.getElementById('matchTitle').textContent = `vs ${match.opponent || 'Rakip'}`;
+            document.getElementById('matchMinute').textContent = "0'";
 
-            // Sayfayı yenile
-            setTimeout(() => {
-                location.reload();
-            }, 500);
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('matchEntryView').classList.add('active');
+
+            renderCommands();
         }
     </script>
 </body>

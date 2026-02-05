@@ -11,7 +11,8 @@
       "WebFetch(domain:hibrit-stats.netlify.app)",
       "Bash(git remote:*)",
       "Bash(git fetch:*)",
-      "Bash(git commit -m \"$\\(cat <<''EOF''\nSupabase entegrasyonu düzeltildi\n\n- anasayfa.html: Supabase SDK eklendi\n- DB.init\\(\\) ve DB.getMatches\\(\\) kullanımı eklendi\n- index.html: createMatch yerine DB.createMatch kullanıldı\n- Tüm maç oluşturma fonksiyonları async yapıldı\n- Artık maçlar cihazlar arası senkronize olacak\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")"
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nSupabase entegrasyonu düzeltildi\n\n- anasayfa.html: Supabase SDK eklendi\n- DB.init\\(\\) ve DB.getMatches\\(\\) kullanımı eklendi\n- index.html: createMatch yerine DB.createMatch kullanıldı\n- Tüm maç oluşturma fonksiyonları async yapıldı\n- Artık maçlar cihazlar arası senkronize olacak\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "Bash(lsof:*)"
     ]
   }
 }
